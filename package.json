@@ -1,6 +1,6 @@
 {
   "name": "african-connect",
-  "version": "0.7.0",
+  "version": "0.6.2",
   "private": true,
   "main": "node_modules/expo/AppEntry.js",
   "scripts": {
@@ -32,8 +32,7 @@
     "@config-plugins/react-native-webrtc": "13.0.0",
     "expo-notifications": "~0.32.16",
     "expo-constants": "~18.0.13",
-    "expo-network": "~8.0.7",
-    "expo-video": "~3.0.15"
+    "expo-network": "~8.0.7"
   },
   "devDependencies": {
     "@types/react": "~19.1.10",

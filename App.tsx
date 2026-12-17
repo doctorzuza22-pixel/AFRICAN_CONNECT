@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { SafeAreaProvider, SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import {
   BackHandler, Image, KeyboardAvoidingView, Platform, ScrollView,
   StatusBar, StyleSheet, Text, TextInput, Pressable, View
@@ -61,7 +61,6 @@ function Pill({ children }: { children: React.ReactNode }) {
 }
 
 function AppContent() {
-  const insets = useSafeAreaInsets();
   const [tab, setTab] = useState<Tab>('Chats');
   const [screen, setScreen] = useState<Screen>('main');
   const [selectedChatId, setSelectedChatId] = useState<number | null>(null);
@@ -196,7 +195,7 @@ function AppContent() {
     </ScrollView>;
   };
 
-  return <SafeAreaView style={[styles.safe, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+  return <SafeAreaView style={styles.safe}>
     <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
     {screen === 'chat' ? renderChat() : screen !== 'main' ? renderDirectoryScreen() : <>
       <View style={styles.appHeader}><TopBrand /><Pressable style={styles.headerAction} onPress={() => setNotice('Notifications will appear here when accounts are connected.')}><Text style={styles.headerActionText}>♧</Text></Pressable></View>

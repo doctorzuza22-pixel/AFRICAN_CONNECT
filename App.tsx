@@ -1,7 +1,7 @@
 import React,{useCallback,useContext,useEffect,useState} from 'react';
 import {AppState,BackHandler,Image,KeyboardAvoidingView,Platform,ScrollView,StatusBar,StyleSheet,Text as NativeText,TextInput as NativeTextInput,Pressable,View,ActivityIndicator,Alert,useColorScheme} from 'react-native';
 import {SafeAreaProvider,SafeAreaView} from 'react-native-safe-area-context';
-import {ArrowLeft,Camera,Check,CheckCheck,Compass,ImagePlus,LogOut,MessageCircle,Mic,Pause,Phone,Play,Plus,Search,Send,Users,UserRound,Video,Square,UsersRound,Settings,Edit3,Palette,MapPin,Briefcase,ChevronRight,Image as ImageIcon,ShieldCheck,Flag,Lock,UsersRound} from 'lucide-react-native';
+import {ArrowLeft,Camera,Check,CheckCheck,Compass,ImagePlus,LogOut,MessageCircle,Mic,Pause,Phone,Play,Plus,Search,Send,Users,UserRound,Video,Square,UsersRound,Settings,Edit3,Palette,MapPin,Briefcase,ChevronRight,Image as ImageIcon,ShieldCheck,Flag,Lock} from 'lucide-react-native';
 import * as ImagePicker from 'expo-image-picker';
 import {AudioModule,RecordingPresets,setAudioModeAsync,useAudioPlayer,useAudioPlayerStatus,useAudioRecorder,useAudioRecorderState} from 'expo-audio';
 import 'react-native-url-polyfill/auto';

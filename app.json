@@ -17,7 +17,7 @@
       "navigationBarColor": "#FFFFFF",
       "navigationBarDividerColor": "#E7EEEC",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/ac-logo.webp",
+        "foregroundImage": "./assets/ac-logo.png",
         "backgroundColor": "#000000"
       }
     },
@@ -40,9 +40,9 @@
         }
       ]
     ],
-    "icon": "./assets/ac-logo.webp",
+    "icon": "./assets/ac-logo.png",
     "splash": {
-      "image": "./assets/ac-logo.webp",
+      "image": "./assets/ac-logo.png",
       "resizeMode": "contain",
       "backgroundColor": "#000000"
     }

@@ -173,7 +173,7 @@ function AppContent() {
 
     if (tab === 'Calls') return <ScrollView contentContainerStyle={styles.pageContent}>
       <Text style={styles.pageHeading}>Calls</Text><Text style={styles.pageSub}>Connect with people across Africa.</Text>
-      <View style={styles.featureCard}><Text style={styles.featureEmoji}>📞</Text><Text style={styles.cardTitle}>Your calls will appear here</Text><Text style={styles.cardBody}>Voice and video calling need a secure calling service. That integration is not connected in this preview.</Text></View>
+      <View style={styles.featureCard}><Phone size={42} color={TEAL_DARK} strokeWidth={1.8} /><Text style={styles.cardTitle}>Your calls will appear here</Text><Text style={styles.cardBody}>Voice and video calling need a secure calling service. That integration is not connected in this preview.</Text></View>
     </ScrollView>;
 
     if (tab === 'Communities') return <ScrollView contentContainerStyle={styles.pageContent}>

@@ -9,11 +9,12 @@ Launch polish only. No payments, no group calls and no new social features.
 1. Create/select the Expo account; run `eas login` and `eas project:init`.
 2. Copy the actual generated EAS project ID into `expo.extra.eas.projectId` in `app.json`. No placeholder ID is supplied.
 3. In Firebase Console, register an Android app with package exactly `com.zuzachat.app`. Download `google-services.json`; keep it private and out of Git.
-4. Enable Firebase Cloud Messaging HTTP v1. Create a least-privilege Google service account with FCM send permission and upload its JSON securely using Expo's FCM V1 credential flow / `eas credentials`. Never commit or share the key.
-5. Rebuild after EAS/FCM setup. Test on two physical Android devices.
-6. Deploy Supabase function `push-events`; set `PUSH_WEBHOOK_SECRET`. Supabase supplies `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`; never embed service role in the app.
-7. Supabase Dashboard → Database → Webhooks: create POST webhooks for INSERT on `public.messages` and INSERT on `public.calls`, target `https://<project-ref>.supabase.co/functions/v1/push-events`, headers `x-webhook-secret: <secret>` and `Content-Type: application/json`.
-8. Tokens are stored in `public.push_tokens` under user-owned RLS. Validate background delivery and tap routing. Remove invalid tokens reported by Expo.
+4. Base64-encode the exact `google-services.json` locally and save it as the GitHub Actions secret `GOOGLE_SERVICES_JSON_BASE64`. For EAS builds, add the same value as a private EAS environment variable. The dynamic `app.config.js` decodes it during build and enables `android.googleServicesFile`; `.gitignore` excludes the file. Do not commit it.
+5. Enable Firebase Cloud Messaging HTTP v1. Create a least-privilege Google service account with FCM send permission and upload its JSON securely using Expo's FCM V1 credential flow / `eas credentials`. Never commit or share the key.
+6. Rebuild after EAS/FCM setup. Test on two physical Android devices.
+7. Deploy Supabase function `push-events`; set `PUSH_WEBHOOK_SECRET`. Supabase supplies `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`; never embed service role in the app.
+8. Supabase Dashboard → Database → Webhooks: create POST webhooks for INSERT on `public.messages` and INSERT on `public.calls`, target `https://<project-ref>.supabase.co/functions/v1/push-events`, headers `x-webhook-secret: <secret>` and `Content-Type: application/json`.
+9. Tokens are stored in `public.push_tokens` under user-owned RLS. Validate background delivery and tap routing. Remove invalid tokens reported by Expo.
 
 ## TURN reliability
 1. STUN remains active when TURN is empty. App calls authenticated `turn-credentials` for optional short-lived credentials.

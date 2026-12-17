@@ -2,17 +2,21 @@
   "expo": {
     "name": "African Connect",
     "slug": "african-connect",
-    "version": "0.4.0",
+    "version": "0.5.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "scheme": "africanconnect",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.africanconnect.app"
+      "bundleIdentifier": "com.africanconnect.app",
+      "infoPlist": {
+        "NSCameraUsageDescription": "African Connect uses your camera only during one-to-one video calls.",
+        "NSMicrophoneUsageDescription": "African Connect uses your microphone during voice and video calls and when recording voice notes."
+      }
     },
     "android": {
       "package": "com.africanconnect.app",
-      "versionCode": 7,
+      "versionCode": 8,
       "edgeToEdgeEnabled": false,
       "navigationBarColor": "#FFFFFF",
       "navigationBarDividerColor": "#E7EEEC",
@@ -22,7 +26,8 @@
       },
       "permissions": [
         "android.permission.RECORD_AUDIO",
-        "android.permission.MODIFY_AUDIO_SETTINGS"
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.CAMERA"
       ]
     },
     "web": {
@@ -44,11 +49,20 @@
           "enableBackgroundPlayback": false
         }
       ],
-      "@config-plugins/react-native-webrtc"
+      "@config-plugins/react-native-webrtc",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/ac-logo.png",
+          "imageWidth": 230,
+          "resizeMode": "contain",
+          "backgroundColor": "#000000"
+        }
+      ]
     ],
     "icon": "./assets/ac-official-icon.png",
     "splash": {
-      "image": "./assets/ac-splash.png",
+      "image": "./assets/ac-logo.png",
       "resizeMode": "contain",
       "backgroundColor": "#000000"
     }

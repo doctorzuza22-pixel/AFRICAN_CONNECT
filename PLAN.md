@@ -50,7 +50,7 @@ There is no Updates tab.
 - Video calls
 - Call history
 
-**Delivery phase:** Phase 5 only.
+**Delivery phases:** Phase 4A voice calling; Phase 4B video calling.
 
 ### 3. Communities
 - African community groups
@@ -173,10 +173,24 @@ Discover category listings:
 - Cars
 - Property
 
-### Phase 5
-- Voice calls
-- Video calls
-- Call history
+### Phase 4A — DONE (version 0.4.0)
+- One-to-one voice calls and call history.
+
+### Phase 4B — FINAL FEATURE PHASE (version 0.5.0)
+- One-to-one video calls in direct chats only.
+- Remote video full screen and local camera preview.
+- Mute, speaker, camera on/off, front/back camera switch, end call and connected timer.
+- Incoming video call accept/decline, ringtone and vibration while the app is open.
+- Explicit camera and microphone permission explanations.
+- Reuse WebRTC and private Supabase Realtime signalling; `calls.call_type` distinguishes voice and video history.
+- Communities RLS recursion fix using private-schema `SECURITY DEFINER` membership helpers with pinned empty search paths.
+- Dark-mode fixes for Direct chat / New group toggles, chip and toast contrast; full-width category labels and business-photo label.
+- Add Sunset Orange, Royal Purple, Ocean Blue, Rose Pink, Emerald Green, Crimson Red and Turquoise themes; persist per user.
+- Preserve the original uncropped logo on black splash and login screens with contain sizing and safe padding.
+- No group calls. Background incoming-call push and production TURN relay remain launch-readiness work, not guaranteed in this phase.
+
+### Phase 5 — RESERVED
+- No additional feature scope before launch polish.
 
 ## Later only — not part of current build
 - Payments
@@ -295,3 +309,25 @@ This file is the master scope baseline for African Connect. Do not add features 
 **Supabase:** calls table, caller/receiver-only RLS, caller insert, participant status updates, and private Realtime topic authorization for call participants and each user's inbox.
 
 **Excluded:** video/group calls, payments, ads, subscriptions and creator payouts.
+
+
+## Phase 4B — Final feature phase (version 0.5.0)
+
+**Scope lock:** combine the Communities RLS hotfix, dark-mode and layout fixes, theme expansion, logo/splash sizing, and one-to-one video calling in one Android build. Preserve the official supplied logo, black header, theme accent line, five-tab navigation order, dark/light mode and accessibility text scaling.
+
+### Critical fixes
+- Break the mutual `communities` / `community_members` RLS recursion with private-schema `SECURITY DEFINER` membership, pending-member, admin and public-community helpers; pin `search_path = ''` and grant execution only to authenticated users.
+- Verify My Communities and Discover Communities policies no longer query each other recursively.
+- Dark-mode Direct chat / New group segmented controls: selected theme fill, unselected dark surface, theme border and readable labels.
+- Audit theme-sensitive chips, toasts, surfaces and dialogs; no unintended white controls in dark mode.
+- Category chips retain their full labels and wrap or scroll rather than truncating; business photo/logo prompt wraps.
+- Add seven named themes and persist the user's selection through `user_preferences.theme_color`.
+- Use the existing original logo asset unchanged, contained on black with safe padding on splash and login screens.
+
+### Video calling
+- Direct one-to-one video call action beside voice call in chat header; disabled for groups and community chats.
+- WebRTC audio/video, remote video full screen, local preview, mute, speaker, camera on/off, front/back camera switch, end call and timer.
+- Incoming video call accept/decline, ringtone and vibration while the app is open.
+- Android camera and microphone permission prompts with purpose explanations; iOS usage descriptions included for later iOS build.
+- Reuse private Supabase Realtime signalling and the existing `calls` table; `call_type` differentiates voice and video history.
+- Group calls are deferred. Background call push, TURN relay and two-device network validation remain launch-readiness tasks.

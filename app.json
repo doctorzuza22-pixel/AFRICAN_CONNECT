@@ -2,7 +2,7 @@
   "expo": {
     "name": "African Connect",
     "slug": "african-connect",
-    "version": "0.3.1",
+    "version": "0.4.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "scheme": "africanconnect",
@@ -12,14 +12,18 @@
     },
     "android": {
       "package": "com.africanconnect.app",
-      "versionCode": 6,
+      "versionCode": 7,
       "edgeToEdgeEnabled": false,
       "navigationBarColor": "#FFFFFF",
       "navigationBarDividerColor": "#E7EEEC",
       "adaptiveIcon": {
         "foregroundImage": "./assets/ac-adaptive-foreground.png",
         "backgroundColor": "#000000"
-      }
+      },
+      "permissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -35,11 +39,12 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Allow African Connect to access your microphone to record voice notes.",
+          "microphonePermission": "Allow African Connect to use your microphone for voice calls and voice notes.",
           "enableBackgroundRecording": false,
           "enableBackgroundPlayback": false
         }
-      ]
+      ],
+      "@config-plugins/react-native-webrtc"
     ],
     "icon": "./assets/ac-official-icon.png",
     "splash": {

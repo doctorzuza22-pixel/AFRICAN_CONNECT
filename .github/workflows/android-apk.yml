@@ -1,4 +1,4 @@
-name: Build ZuzaChat Android APK and AAB
+name: Build African Connect Android APK and AAB
 
 on:
   workflow_dispatch:
@@ -50,14 +50,14 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZUZACHAT-0.6.0-APK
+          name: AFRICAN-CONNECT-0.6.1-APK
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
           retention-days: 14
       - name: Upload AAB
         uses: actions/upload-artifact@v4
         with:
-          name: ZUZACHAT-0.6.0-AAB-unsigned-or-debug-signed
+          name: AFRICAN-CONNECT-0.6.1-AAB-unsigned-or-debug-signed
           path: android/app/build/outputs/bundle/release/app-release.aab
           if-no-files-found: warn
           retention-days: 14

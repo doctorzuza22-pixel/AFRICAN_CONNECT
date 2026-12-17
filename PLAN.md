@@ -347,34 +347,11 @@ This file is the master scope baseline for African Connect. Do not add features 
 - **Launch gates still requiring owner action:** legal review and public URLs, Firebase/EAS credentials, Supabase function/webhook deployment, TURN credentials, Play Console signing, two-device background push tests and cross-network call tests.
 
 
-## Phase 6 — Status updates (version 0.7.0)
+## Version 0.6.2 — startup crash recovery (maintenance release)
 
-**Scope:** 24-hour Status updates. Keep African Connect, package `com.africanconnect.app`, the original official logo, black header + theme accent line, and existing dark/light/theme/accessibility behaviour.
-
-### Status feed and creation
-- Status strip at the top of Chats: My Status and recent updates. Unseen rings use the active theme colour; viewed rings are grey.
-- Create photo, video (maximum 60 seconds), voice note (maximum 60 seconds with waveform) and text statuses with theme-colour backgrounds. Camera/gallery picker and optional caption.
-- Full-screen viewer with per-item progress bars, tap next/previous, horizontal swipe and automatic advance. Voice notes play with waveform; videos use Expo Video.
-- Owner can see who viewed each status and when; emoji reactions; replies open a direct chat with a quoted status reference.
-- Privacy choices Everyone and My chats only; default My chats only; hide from selected people; mute another person's statuses; delete own status anytime.
-- Status rows expire after 24 hours. A scheduled cleanup Edge Function removes expired database rows and private storage files.
-
-### Sharing
-- Reshare to own Status, forward to a direct/group chat, or share to a Community.
-- Preserve original creator attribution (“Shared from [name]”) and original expiry timestamp on reshares.
-- Per-status Allow sharing toggle. Default ON for Everyone and OFF for My chats only; hide sharing controls when disabled.
-- Record shares for original owner's share count. RLS validates sharing permission and destination membership.
-
-### Supabase
-- Migration: `0020_phase_6_status.sql`.
-- Tables: `statuses`, `status_views`, `status_reactions`, `status_shares`, `status_mutes`; `messages.status_reference_id` for quoted replies/forwards.
-- Database RLS checks audience privacy, hidden users, direct-chat membership, blocks, original status visibility, share permission and destination membership.
-- Private `status-media` bucket: 25 MB per object and explicit image/video/audio MIME allow-list; Storage RLS enforces path ownership and read access.
-- Deploy `cleanup-expired-statuses` and schedule it hourly with `STATUS_CLEANUP_SECRET`; expired statuses are hidden immediately by RLS even before cleanup runs.
-
-### Owner setup and verification gates
-- Apply `supabase/migrations/0020_phase_6_status.sql` to the linked Supabase project.
-- Deploy `supabase/functions/cleanup-expired-statuses`; set `STATUS_CLEANUP_SECRET`; configure an hourly scheduled POST with header `x-cleanup-secret`.
-- Test Everyone, My chats only, hidden users, blocked users, reactions, viewers, reshare expiry, chat/community forwarding and media deletion with at least three accounts.
-- Test Android camera/gallery permissions, 60-second video/voice limits, voice playback, video playback, swipe/tap navigation, dark/light themes and accessibility scaling on physical devices.
-- Confirm RLS and Storage policies before public rollout. Never expose the service-role key in the app.
+- No new features. Status updates are explicitly deferred and are not included in this release.
+- Preserve the pre-Status 0.6.1 feature set and official `com.africanconnect.app` Android identity.
+- Correct Android splash logo sizing with contain mode, 180dp image width and black background.
+- Add a React render error boundary, fatal JavaScript error recovery UI and on-device startup diagnostics.
+- Guard notification handler initialization and Supabase session restoration; record failures without exposing credentials.
+- Release version 0.6.2, Android versionCode 12.

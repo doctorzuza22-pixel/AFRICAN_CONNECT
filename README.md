@@ -69,3 +69,8 @@ The APK is uploaded as the `AFRICAN-CONNECT-APK` workflow artifact. A successful
 - Profile media is publicly readable for profile display; uploads, replacements and deletes are limited to the owning user's folder.
 - Chat wallpaper files are stored in a private bucket and accessible only to their owner.
 - Never put service-role keys or other server secrets in the mobile app.
+
+
+## ZuzaChat Phase 5 launch polish (0.6.0)
+
+Android display name: ZuzaChat. Phase 5 adds Expo push-token registration, secure user-owned token storage, webhook-driven push delivery foundations, short-lived TURN credential retrieval with STUN fallback, in-app Privacy Policy / Terms drafts, report/block actions, account deletion endpoint, and APK/AAB CI outputs. See [LAUNCH.md](LAUNCH.md) for owner-only setup and release gates. Firebase credentials, EAS project ID, TURN secrets, Play signing keys and public legal URLs must be supplied by the owner; none are fabricated or committed.

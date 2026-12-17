@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
-import { ArrowLeft, Bell, Building2, CheckCheck, ChevronRight, Compass, HeartPulse, Info, MessageCircle, Mic, MoreVertical, Phone, Plus, Search, Send, ShoppingBag, Store, UserRound, Users, Video, Wrench, Globe2, MapPin, BriefcaseBusiness } from 'lucide-react-native';
+import { ArrowLeft, Bell, Building2, CheckCheck, ChevronRight, Compass, HeartPulse, Info, MessageCircle, Mic, EllipsisVertical, Phone, Plus, Search, Send, ShoppingBag, Store, UserRound, Users, Video, Wrench, Globe2, MapPin, Briefcase } from 'lucide-react-native';
 import {
   BackHandler, Image, KeyboardAvoidingView, Platform, ScrollView,
   StatusBar, StyleSheet, Text, TextInput, Pressable, View
@@ -123,7 +123,7 @@ function AppContent() {
       <View style={styles.chatHeaderInfo}><Text style={styles.chatName}>{selectedChat.name}</Text><Text style={styles.chatStatus}>{selectedChat.online ? 'online' : 'tap here for contact info'}</Text></View>
       <Pressable style={styles.headerAction} accessibilityLabel="Voice call" onPress={() => setNotice('Voice calling will be connected in a future release.')}><Phone size={19} color={TEAL_DARK} /></Pressable>
       <Pressable style={styles.headerAction} accessibilityLabel="Video call" onPress={() => setNotice('Video calling will be connected in a future release.')}><Video size={19} color={TEAL_DARK} /></Pressable>
-      <Pressable style={styles.headerAction} accessibilityLabel="More chat options" onPress={() => setNotice('Chat options will be available with account sync.')}><MoreVertical size={19} color={TEAL_DARK} /></Pressable>
+      <Pressable style={styles.headerAction} accessibilityLabel="More chat options" onPress={() => setNotice('Chat options will be available with account sync.')}><EllipsisVertical size={19} color={TEAL_DARK} /></Pressable>
     </View>
     <ScrollView style={styles.messagesArea} contentContainerStyle={styles.messagesContent}>
       <View style={styles.previewNote}><Info size={15} color={TEAL_DARK} /><Text style={styles.encryptionText}>Messages you add here stay on this device in this preview.</Text></View>
@@ -181,7 +181,7 @@ function AppContent() {
       {[
         { Icon: Globe2, name: 'African Connect Community', detail: 'A place for everyone across Africa' },
         { Icon: MapPin, name: 'Bloemhof Community', detail: 'Local news, events and opportunities' },
-        { Icon: BriefcaseBusiness, name: 'African Entrepreneurs', detail: 'Business owners and independent sellers' }
+        { Icon: Briefcase, name: 'African Entrepreneurs', detail: 'Business owners and independent sellers' }
       ].map(g => <Pressable key={g.name} onPress={() => setNotice('Community group chat will be enabled when real accounts and moderation are ready.')} style={styles.communityCard}><View style={styles.communityIcon}><g.Icon size={23} color={TEAL_DARK} /></View><View style={styles.flex}><Text style={styles.listingName}>{g.name}</Text><Text style={styles.listingDetail}>{g.detail}</Text></View><Text style={styles.chevron}>›</Text></Pressable>)}
       {notice ? <Text style={styles.notice}>{notice}</Text> : null}
     </ScrollView>;

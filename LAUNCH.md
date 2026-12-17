@@ -18,7 +18,7 @@ Launch polish only. No payments, no group calls and no new social features.
 
 ## TURN reliability
 1. STUN remains active when TURN is empty. App calls authenticated `turn-credentials` for optional short-lived credentials.
-2. Options: self-host coturn on a public server, or managed TURN providers such as Metered or Twilio Network Traversal. Compare current pricing, regions, bandwidth and support before purchase.
+2. Free software option: self-host open-source coturn on a public server; coturn has no software licence fee, but the VPS, public IP and bandwidth still cost money. Paid managed options include providers such as Metered or Twilio Network Traversal; compare current free-tier limits, pricing, regions, bandwidth and support before purchase. Avoid unknown public TURN relays for production.
 3. For coturn REST/HMAC-SHA1 compatible servers, set Supabase Edge Function secrets `TURN_URLS` (comma-separated TURN/TURNS URLs) and `TURN_SHARED_SECRET`. Never use static credentials in the app.
 4. Deploy `turn-credentials`. It issues one-hour per-user credentials. If either secret is empty, it returns no TURN entries and the app falls back to STUN.
 5. Managed providers with a different credential API need a provider-specific secure credential adapter. Do not paste provider secrets into Expo public variables.

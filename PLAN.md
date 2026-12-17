@@ -123,6 +123,37 @@ Listings and discovery first:
 ### Phase 2 — NOW
 Finish Chats properly.
 
+
+### Phase 2.5 — Profile & Personalisation (NOW)
+
+- Full profile editing:
+  - Profile photo and cover photo
+  - Full name and username
+  - Profession / occupation
+  - Bio
+  - Country, Province/State and Town/City (no full house address)
+  - Optional phone number
+  - Optional business name
+- Save profile fields to Supabase `profiles` with owner-only write RLS.
+- Show profession and town/city on the owner's profile and public profile views.
+- Settings → Appearance:
+  - Dark mode, Light mode and System default
+  - Theme colours: Default, Pink, Blue, Purple, Green and Gold
+  - Apply theme to headers, buttons, active tab, sent message bubbles and ticks
+  - Persist appearance choices per user in Supabase and restore on app open
+- Chat wallpaper:
+  - One wallpaper for all chats
+  - Per-conversation wallpaper override
+  - Select from phone gallery or built-in African pattern wallpapers
+  - Preview before applying; remove/reset options
+  - Persist choices per user; private storage for uploaded wallpaper images
+- Fix Chats screen branding and text issues:
+  - Use the exact founder-supplied AC logo asset, without redesign or placeholder
+  - Show the full “Stay close to your people” subtitle
+  - Improve search placeholder contrast
+- Preserve the five existing bottom-navigation destinations and their order. Do not add tabs.
+- Keep Communities, Discover and Calls unimplemented until their scheduled phases.
+
 ### Phase 3
 - Communities
 - Discover business directory

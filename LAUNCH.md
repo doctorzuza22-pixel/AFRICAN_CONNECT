@@ -1,6 +1,6 @@
 # African Connect — Phase 5 Launch Checklist
 
-Version 0.6.1 · Android versionCode 10 · Package com.africanconnect.app
+Version 0.6.2 · Android versionCode 12 · Package com.africanconnect.app
 
 ## Scope
 Launch polish only. No payments, no group calls and no new social features.
@@ -33,7 +33,7 @@ Launch polish only. No payments, no group calls and no new social features.
 
 ## Google Play
 - Confirm legal operator identity, support email and public Privacy Policy / Terms URLs. In-app legal screens are drafts pending legal review.
-- Confirm app name African Connect, permanent package `com.africanconnect.app`, icon, splash, version 0.6.1 and versionCode 10 before listing creation.
+- Confirm app name African Connect, permanent package `com.africanconnect.app`, icon, splash, version 0.6.2 and versionCode 12 before listing creation.
 - Create Play Console listing; complete store description, category, contact details, target audience and content rating.
 - Enable Play App Signing and create/secure an upload key. AAB from GitHub is only a build artifact; signing must be verified before upload.
 - Data safety must truthfully disclose: account information (email, user ID, profile); user-generated content (messages, voice notes, profile/business/community content); app activity (message/call metadata); device identifiers (push token); diagnostics only if configured. Confirm encryption in transit, sharing, deletion and optionality from actual deployed configuration. Do not claim end-to-end encryption.
@@ -46,11 +46,9 @@ Launch polish only. No payments, no group calls and no new social features.
 Expo account/EAS project ID; Firebase app and FCM service account; Supabase function deployment, secrets and webhooks; TURN provider credentials; Play Console, upload signing and public legal URLs; physical-device/background/network tests; final Data safety declarations.
 
 
-## Phase 6 — Status migration and cleanup setup
-1. Apply `supabase/migrations/0020_phase_6_status.sql` to the linked Supabase project.
-2. Deploy Edge Function `cleanup-expired-statuses`.
-3. Set `STATUS_CLEANUP_SECRET` to a long random value. The function also uses project-provided `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`; never put the service-role key in the mobile app.
-4. Schedule an hourly HTTP POST to `https://wssmtyyaqymlkjbxjwtw.supabase.co/functions/v1/cleanup-expired-statuses` with header `x-cleanup-secret: <your secret>`. Supabase Cron or an external scheduler can call this endpoint. RLS hides expired statuses immediately; this job physically removes expired storage files and rows.
-5. Validate the private `status-media` bucket limits (25 MB) and MIME allow-list from the migration.
-6. Test with multiple accounts: privacy audiences, hidden users, block enforcement, reshare and original expiry, viewer timestamps, reactions, chat/community forwarding, deletion and cleanup.
-7. Build version 0.7.0 (Android versionCode 11). Android package remains `com.africanconnect.app`.
+## Version 0.6.2 crash-recovery verification
+- Status updates are not included in 0.6.2.
+- Install over 0.6.1 without clearing app data, then separately test a clean install.
+- Confirm splash shows the complete logo on black with contain sizing and safe margins.
+- Confirm both paths reach sign-in or the authenticated home screen.
+- If Android still terminates before the React error boundary appears, collect `adb logcat` for the native fatal exception; JS error boundaries cannot catch process-level native crashes.

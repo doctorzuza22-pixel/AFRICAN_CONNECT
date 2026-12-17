@@ -217,3 +217,36 @@ This file is the master scope baseline for African Connect. Do not add features 
 - Active bottom-navigation icon and label use the selected theme colour; inactive items remain muted grey.
 
 **Build boundary:** This is a design/accessibility-only maintenance build. Do not implement Communities, Discover or Calls functionality, and do not alter the official logo asset.
+
+## Phase 3A — Communities only (version 0.3.0)
+
+**Scope lock:** implement Communities only. Do not implement Discover or Calls functionality. Preserve the five bottom navigation destinations in this exact order: Chats, Calls, Communities, Discover, Profile. Keep the black header, selected-theme accent line, existing official AC logo asset, dark/light mode and global text-size accessibility.
+
+### Community discovery and creation
+- Communities screen: My Communities, Discover Communities and search.
+- Create form: name, photo, description, category, country, province, town, Public or Private.
+- Categories: Local Area, Church, School, Stokvel, Sports, Business, Music, Youth, Family and Other.
+- Require profile photo and town before creation; maximum 3 communities created per user initially; creator is admin.
+- `is_official` is owner-managed manually in Supabase only. It is never client-writable. Display its badge beside the name when true.
+- Public communities join instantly. Private communities create pending requests for admin approval/rejection. Members can leave.
+
+### Membership and moderation
+- Show active member list and count. Admins can approve/reject requests, remove regular members and pin an announcement.
+- Include Report community. Discover filters: name, category, town and province.
+- African-inspired empty states, theme-colour actions, dark/light mode and text-size accessibility.
+
+### Community conversations
+- Each community has a dedicated group conversation reusing existing conversations, conversation_members and messages.
+- Preserve sender names, voice notes, sent/read ticks, persistent history and realtime updates.
+- Private community messages require active community membership. Pending requests have no conversation membership.
+
+### Supabase
+- Add communities, community_members and community_reports with RLS.
+- Secure create/join/leave/request review/member removal/pinned announcements through database RPCs.
+- Admin-only community updates. Owner manually sets is_official in Supabase.
+- Dedicated community-photos bucket with per-user upload folder policy.
+
+### Explicit exclusions
+- No Discover directory/listings or Calls implementation in this phase.
+- Do not alter the official logo or reorder/remove bottom navigation destinations.
+- Preserve Phase 2.5 black header, theme accent line, appearance settings and accessibility.

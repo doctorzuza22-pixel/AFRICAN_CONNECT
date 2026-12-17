@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
+import { ArrowLeft, Bell, Building2, CheckCheck, ChevronRight, Compass, HeartPulse, Info, MessageCircle, Mic, MoreVertical, Phone, Plus, Search, Send, ShoppingBag, Store, UserRound, Users, Video, Wrench, Globe2, MapPin, BriefcaseBusiness } from 'lucide-react-native';
 import {
   BackHandler, Image, KeyboardAvoidingView, Platform, ScrollView,
   StatusBar, StyleSheet, Text, TextInput, Pressable, View
@@ -7,8 +8,8 @@ import {
 
 type Tab = 'Chats' | 'Calls' | 'Communities' | 'Discover' | 'Profile';
 type Screen = 'main' | 'chat' | 'business' | 'marketplace' | 'health' | 'services';
-type Message = { id: number; text: string; mine: boolean; time: string };
-type Chat = { id: number; name: string; initials: string; preview: string; time: string; unread: number; online?: boolean; avatarUri?: string; messages: Message[] };
+type Message = { id: number; text: string; mine: boolean; time: string; sender?: string; voice?: boolean };
+type Chat = { id: number; name: string; initials: string; preview: string; time: string; unread: number; online?: boolean; avatarUri?: string; sent?: boolean; voice?: boolean; group?: boolean; messages: Message[] };
 
 const TEAL = '#087F78';
 const TEAL_DARK = '#075E57';
@@ -18,30 +19,34 @@ const LINE = '#E7EEEC';
 const PALE = '#E8F5F2';
 
 const initialChats: Chat[] = [
-  { id: 1, name: 'Amahle M.', initials: 'AM', avatarUri: 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=160&h=160&fit=crop&crop=faces', preview: 'Sharp, I will send it now 👍', time: '09:41', unread: 2, online: true, messages: [
+  { id: 1, name: 'Amahle M.', initials: 'AM', avatarUri: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?auto=format&fit=crop&crop=faces&w=160&h=160&q=85', preview: 'Sharp, I will send it now', time: '09:41', unread: 2, online: true, messages: [
     { id: 1, text: 'Hey! How are things going?', mine: false, time: '09:38' },
     { id: 2, text: 'All good this side. And you?', mine: true, time: '09:39' },
-    { id: 3, text: 'Sharp, I will send it now 👍', mine: false, time: '09:41' }
+    { id: 3, text: 'Sharp, I will send it now', mine: false, time: '09:41' }
   ]},
-  { id: 2, name: 'African Connect Team', initials: 'AC', preview: 'Welcome to the community!', time: 'Yesterday', unread: 0, messages: [
-    { id: 1, text: 'Welcome to African Connect!', mine: false, time: 'Yesterday' }
+  { id: 2, name: 'African Connect Team', initials: 'AC', preview: 'Naledi: Welcome to the community space', time: 'Yesterday', unread: 0, group: true, messages: [
+    { id: 1, text: 'Welcome to the community space', mine: false, sender: 'Naledi', time: 'Yesterday' }
   ]},
-  { id: 3, name: 'Thabo', initials: 'T', avatarUri: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=160&h=160&fit=crop&crop=faces', preview: 'Are we still meeting later?', time: 'Yesterday', unread: 0, online: true, messages: [
-    { id: 1, text: 'Are we still meeting later?', mine: false, time: 'Yesterday' }
+  { id: 3, name: 'Thabo', initials: 'T', avatarUri: 'https://images.unsplash.com/photo-1506277886164-e25aa3f4ef7f?auto=format&fit=crop&crop=faces&w=160&h=160&q=85', preview: 'Thanks, I will send the details shortly.', time: 'Yesterday', unread: 0, online: true, sent: true, messages: [
+    { id: 1, text: 'Did the supplier confirm the delivery date?', mine: false, time: 'Yesterday' },
+    { id: 2, text: 'Thanks, I will send the details shortly.', mine: true, time: 'Yesterday' }
   ]},
-  { id: 4, name: 'Bloemhof Hustlers', initials: 'BH', preview: 'Sipho: New local business joined the group', time: 'Tuesday', unread: 0, messages: [
-    { id: 1, text: 'New local business joined the group', mine: false, time: 'Tuesday' }
+  { id: 4, name: 'Bloemhof Hustlers', initials: 'BH', preview: 'Sipho: New local business joined the group', time: 'Tue', unread: 5, group: true, messages: [
+    { id: 1, text: 'New local business joined the group', mine: false, sender: 'Sipho', time: '11:05' }
   ]},
-  { id: 5, name: 'Lerato', initials: 'L', avatarUri: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=160&h=160&fit=crop&crop=faces', preview: '🎤 0:42', time: 'Monday', unread: 0, messages: [
-    { id: 1, text: '🎤 0:42', mine: false, time: 'Monday' }
+  { id: 5, name: 'Lerato', initials: 'L', avatarUri: 'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&crop=faces&w=160&h=160&q=85', preview: '0:42', time: 'Tue', unread: 0, voice: true, messages: [
+    { id: 1, text: 'Voice message', mine: false, voice: true, time: '13:42' }
+  ]}
+  { id: 6, name: 'Soweto Food & Makers', initials: 'SM', preview: 'Kabelo: Saturday vendor list is ready', time: 'Tue', unread: 1, group: true, messages: [
+    { id: 1, text: 'Saturday vendor list is ready', mine: false, sender: 'Kabelo', time: '10:18' }
   ]}
 ];
 
 const categories = [
-  { icon: '🏪', title: 'Businesses', detail: 'Find local shops and hustles', screen: 'business' as Screen },
-  { icon: '🛍️', title: 'Marketplace', detail: 'Shop from African sellers', screen: 'marketplace' as Screen },
-  { icon: '🩺', title: 'Health', detail: 'Care, doctors and wellness', screen: 'health' as Screen },
-  { icon: '🧰', title: 'Services', detail: 'Find help in your area', screen: 'services' as Screen }
+  { icon: Building2, title: 'Businesses', detail: 'Find local shops and hustles', screen: 'business' as Screen },
+  { icon: ShoppingBag, title: 'Marketplace', detail: 'Shop from African sellers', screen: 'marketplace' as Screen },
+  { icon: HeartPulse, title: 'Health', detail: 'Care, doctors and wellness', screen: 'health' as Screen },
+  { icon: Wrench, title: 'Services', detail: 'Find help in your area', screen: 'services' as Screen }
 ];
 
 function Avatar({ label, online, size = 52, uri }: { label: string; online?: boolean; size?: number; uri?: string }) {
@@ -95,7 +100,7 @@ function AppContent() {
     if (!value || !selectedChatId) return;
     const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     setChats(old => old.map(c => c.id === selectedChatId
-      ? { ...c, preview: value, time, messages: [...c.messages, { id: Date.now(), text: value, mine: true, time }] }
+      ? { ...c, preview: value, time, sent: true, voice: false, messages: [...c.messages, { id: Date.now(), text: value, mine: true, time }] }
       : c));
     setMessageDraft('');
   };
@@ -113,22 +118,25 @@ function AppContent() {
 
   const renderChat = () => selectedChat ? <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
     <View style={styles.chatHeader}>
-      <Pressable onPress={goBack} style={styles.backButton}><Text style={styles.backArrow}>‹</Text></Pressable>
+      <Pressable onPress={goBack} style={styles.backButton} accessibilityLabel="Back to chats"><ArrowLeft size={22} color={TEAL_DARK} strokeWidth={2} /></Pressable>
       <Avatar label={selectedChat.initials} online={selectedChat.online} size={40} uri={selectedChat.avatarUri} />
       <View style={styles.chatHeaderInfo}><Text style={styles.chatName}>{selectedChat.name}</Text><Text style={styles.chatStatus}>{selectedChat.online ? 'online' : 'tap here for contact info'}</Text></View>
-      <Pressable style={styles.headerAction} onPress={() => setNotice('Voice and video calling will be connected in a future release.')}><Text style={styles.headerActionText}>☎</Text></Pressable>
-      <Pressable style={styles.headerAction} onPress={() => setNotice('Chat options will be available with account sync.')}><Text style={styles.headerActionText}>⋮</Text></Pressable>
+      <Pressable style={styles.headerAction} accessibilityLabel="Voice call" onPress={() => setNotice('Voice calling will be connected in a future release.')}><Phone size={19} color={TEAL_DARK} /></Pressable>
+      <Pressable style={styles.headerAction} accessibilityLabel="Video call" onPress={() => setNotice('Video calling will be connected in a future release.')}><Video size={19} color={TEAL_DARK} /></Pressable>
+      <Pressable style={styles.headerAction} accessibilityLabel="More chat options" onPress={() => setNotice('Chat options will be available with account sync.')}><MoreVertical size={19} color={TEAL_DARK} /></Pressable>
     </View>
     <ScrollView style={styles.messagesArea} contentContainerStyle={styles.messagesContent}>
-      <View style={styles.encryptionNote}><Text style={styles.encryptionText}>🔒 Messages in this preview stay on this device. End-to-end encryption is not connected yet.</Text></View>
+      <View style={styles.previewNote}><Info size={15} color={TEAL_DARK} /><Text style={styles.encryptionText}>Messages you add here stay on this device in this preview.</Text></View>
       {selectedChat.messages.map(m => <View key={m.id} style={[styles.messageBubble, m.mine ? styles.myMessage : styles.theirMessage]}>
-        <Text style={styles.messageText}>{m.text}</Text><Text style={styles.messageTime}>{m.time}{m.mine ? '  ✓✓' : ''}</Text>
+        {!m.mine && selectedChat.group && m.sender ? <Text style={styles.messageSender}>{m.sender}</Text> : null}
+        {m.voice ? <View style={styles.voiceMessage}><Mic size={17} color={TEAL_DARK} /><Text style={styles.messageText}>Voice message</Text><Text style={styles.voiceDuration}>0:42</Text></View> : <Text style={styles.messageText}>{m.text}</Text>}
+        <View style={styles.messageMeta}><Text style={styles.messageTime}>{m.time}</Text>{m.mine ? <CheckCheck size={14} color={TEAL_DARK} /> : null}</View>
       </View>)}
     </ScrollView>
     {notice ? <Text style={styles.notice}>{notice}</Text> : null}
     <View style={styles.composer}>
       <TextInput value={messageDraft} onChangeText={setMessageDraft} placeholder="Message" placeholderTextColor={MUTED} style={styles.composerInput} multiline />
-      <Pressable onPress={sendMessage} style={styles.sendButton}><Text style={styles.sendButtonText}>➤</Text></Pressable>
+      <Pressable onPress={sendMessage} style={styles.sendButton} accessibilityLabel="Send message"><Send size={19} color="#FFFFFF" strokeWidth={2.2} /></Pressable>
     </View>
   </KeyboardAvoidingView> : null;
 
@@ -141,12 +149,12 @@ function AppContent() {
           <Text style={styles.pageHeading}>Discover local businesses</Text><Text style={styles.pageSub}>Support neighbourhood hustles and established African companies.</Text>
           <TextInput value={businessSearch} onChangeText={setBusinessSearch} placeholder="Search businesses or categories" placeholderTextColor={MUTED} style={styles.searchInput} />
           <View style={styles.countryPicker}>{['South Africa', 'Ghana', 'Zimbabwe'].map(c => <Pressable key={c} onPress={() => setCountry(c)} style={[styles.countryChip, country === c && styles.countryChipActive]}><Text style={[styles.countryChipText, country === c && styles.countryChipTextActive]}>{c}</Text></Pressable>)}</View>
-          {filteredBusinesses.map(b => <View key={b.name} style={styles.listingCard}><View style={styles.listingIcon}><Text style={{ fontSize: 25 }}>🏬</Text></View><View style={styles.flex}><Text style={styles.listingName}>{b.name}</Text><Text style={styles.listingDetail}>{b.type} · {b.place}</Text><Text style={styles.listingSize}>{b.size} · LISTED, NOT VERIFIED</Text></View><Text style={styles.chevron}>›</Text></View>)}
+          {filteredBusinesses.map(b => <View key={b.name} style={styles.listingCard}><View style={styles.listingIcon}><Store size={24} color={TEAL_DARK} /></View><View style={styles.flex}><Text style={styles.listingName}>{b.name}</Text><Text style={styles.listingDetail}>{b.type} · {b.place}</Text><Text style={styles.listingSize}>{b.size} · LISTED, NOT VERIFIED</Text></View><ChevronRight size={19} color="#9BA9A5" /></View>)}
           <Pill>Demo directory · No live seller accounts yet</Pill>
         </> : <>
           <Text style={styles.pageHeading}>{screen === 'marketplace' ? 'Shop across Africa' : screen === 'health' ? 'Care closer to home' : 'Find trusted local help'}</Text>
           <Text style={styles.pageSub}>This section is being prepared. We'll connect real providers and secure services before launch.</Text>
-          <View style={styles.featureCard}><Text style={styles.featureEmoji}>{screen === 'marketplace' ? '🛍️' : screen === 'health' ? '🩺' : '🧰'}</Text><Text style={styles.cardTitle}>Coming soon</Text><Text style={styles.cardBody}>No real orders, bookings, payments or medical services are available in this preview.</Text></View>
+          <View style={styles.featureCard}>{(() => { const FeatureIcon = screen === 'marketplace' ? ShoppingBag : screen === 'health' ? HeartPulse : Wrench; return <FeatureIcon size={42} color={TEAL_DARK} strokeWidth={1.8} />; })()}<Text style={styles.cardTitle}>Coming soon</Text><Text style={styles.cardBody}>No real orders, bookings, payments or medical services are available in this preview.</Text></View>
         </>}
       </ScrollView>
     </View>;
@@ -154,12 +162,12 @@ function AppContent() {
 
   const renderMain = () => {
     if (tab === 'Chats') return <ScrollView contentContainerStyle={styles.pageContent}>
-      <View style={styles.homeHeadingRow}><View><Text style={styles.pageHeading}>Chats</Text><Text style={styles.pageSub}>Stay close to your people</Text></View><Pressable style={styles.roundAction} onPress={() => setNotice('Contact search will connect when accounts and contacts are enabled.')}><Text style={styles.roundActionText}>＋</Text></Pressable></View>
-      <TextInput value={search} onChangeText={setSearch} placeholder="Search or start a new chat" placeholderTextColor={MUTED} style={styles.searchInput} />
+      <View style={styles.homeHeadingRow}><View><Text style={styles.pageHeading}>Chats</Text><Text style={styles.pageSub}>Stay close to your people</Text></View><Pressable style={styles.roundAction} accessibilityLabel="Start a new chat" onPress={() => setNotice('New chats will be available when accounts and contacts are connected.')}><Plus size={24} color={TEAL} strokeWidth={2} /></Pressable></View>
+      <View style={styles.searchWrap}><Search size={18} color={MUTED} /><TextInput value={search} onChangeText={setSearch} placeholder="Search or start a new chat" placeholderTextColor={MUTED} style={styles.searchInput} /></View>
       <View style={styles.sectionRow}><Text style={styles.sectionHeading}>RECENT CHATS</Text><Text style={styles.sectionHint}>{chats.length}</Text></View>
       {filteredChats.map(c => <Pressable key={c.id} onPress={() => openChat(c.id)} style={styles.chatRow}>
         <Avatar label={c.initials} online={c.online} uri={c.avatarUri} />
-        <View style={styles.chatRowMain}><View style={styles.chatRowTop}><Text numberOfLines={1} style={[styles.chatName, styles.chatRowName]}>{c.name}</Text><Text numberOfLines={1} style={[styles.chatTime, c.unread > 0 && styles.unreadTime]}>{c.time}</Text></View><View style={styles.chatRowBottom}><Text numberOfLines={1} style={styles.chatPreview}>{c.preview}</Text>{c.unread > 0 ? <View style={styles.unreadBadge}><Text style={styles.unreadText}>{c.unread}</Text></View> : null}</View></View>
+        <View style={styles.chatRowMain}><View style={styles.chatRowTop}><Text numberOfLines={1} style={[styles.chatName, styles.chatRowName]}>{c.name}</Text><Text numberOfLines={1} style={[styles.chatTime, c.unread > 0 && styles.unreadTime]}>{c.time}</Text></View><View style={styles.chatRowBottom}>{c.sent ? <CheckCheck size={15} color={TEAL} /> : null}{c.voice ? <Mic size={15} color={TEAL_DARK} /> : null}<Text numberOfLines={1} style={styles.chatPreview}>{c.preview}</Text>{c.unread > 0 ? <View style={styles.unreadBadge}><Text style={styles.unreadText}>{c.unread}</Text></View> : null}</View></View>
       </Pressable>)}
     </ScrollView>;
 
@@ -171,17 +179,17 @@ function AppContent() {
     if (tab === 'Communities') return <ScrollView contentContainerStyle={styles.pageContent}>
       <Text style={styles.pageHeading}>Communities</Text><Text style={styles.pageSub}>Find your people, share ideas and grow together.</Text>
       {[
-        { icon: '🌍', name: 'African Connect Community', detail: 'A place for everyone across Africa' },
-        { icon: '📍', name: 'Bloemhof Community', detail: 'Local news, events and opportunities' },
-        { icon: '💼', name: 'African Entrepreneurs', detail: 'Business owners and independent sellers' }
-      ].map(g => <Pressable key={g.name} onPress={() => setNotice('Community group chat will be enabled when real accounts and moderation are ready.')} style={styles.communityCard}><Text style={styles.communityIcon}>{g.icon}</Text><View style={styles.flex}><Text style={styles.listingName}>{g.name}</Text><Text style={styles.listingDetail}>{g.detail}</Text></View><Text style={styles.chevron}>›</Text></Pressable>)}
+        { Icon: Globe2, name: 'African Connect Community', detail: 'A place for everyone across Africa' },
+        { Icon: MapPin, name: 'Bloemhof Community', detail: 'Local news, events and opportunities' },
+        { Icon: BriefcaseBusiness, name: 'African Entrepreneurs', detail: 'Business owners and independent sellers' }
+      ].map(g => <Pressable key={g.name} onPress={() => setNotice('Community group chat will be enabled when real accounts and moderation are ready.')} style={styles.communityCard}><View style={styles.communityIcon}><g.Icon size={23} color={TEAL_DARK} /></View><View style={styles.flex}><Text style={styles.listingName}>{g.name}</Text><Text style={styles.listingDetail}>{g.detail}</Text></View><Text style={styles.chevron}>›</Text></Pressable>)}
       {notice ? <Text style={styles.notice}>{notice}</Text> : null}
     </ScrollView>;
 
     if (tab === 'Discover') return <ScrollView contentContainerStyle={styles.pageContent}>
       <Text style={styles.pageHeading}>Discover Africa</Text><Text style={styles.pageSub}>Explore services, businesses and opportunities.</Text>
       <View style={styles.discoverBanner}><Text style={styles.bannerEyebrow}>ONE AFRICA. ONE CONNECTION.</Text><Text style={styles.bannerTitle}>Find what you need, close to home.</Text><Text style={styles.bannerBody}>Start with local businesses, then explore more of the continent.</Text></View>
-      {categories.map(item => <Pressable key={item.title} onPress={() => { setScreen(item.screen); setBusinessSearch(''); }} style={styles.discoverRow}><View style={styles.discoverIcon}><Text style={{ fontSize: 24 }}>{item.icon}</Text></View><View style={styles.flex}><Text style={styles.listingName}>{item.title}</Text><Text style={styles.listingDetail}>{item.detail}</Text></View><Text style={styles.chevron}>›</Text></Pressable>)}
+      {categories.map(item => <Pressable key={item.title} onPress={() => { setScreen(item.screen); setBusinessSearch(''); }} style={styles.discoverRow}><View style={styles.discoverIcon}><item.icon size={23} color={TEAL_DARK} /></View><View style={styles.flex}><Text style={styles.listingName}>{item.title}</Text><Text style={styles.listingDetail}>{item.detail}</Text></View><Text style={styles.chevron}>›</Text></Pressable>)}
     </ScrollView>;
 
     return <ScrollView contentContainerStyle={styles.pageContent}>
@@ -195,17 +203,17 @@ function AppContent() {
     </ScrollView>;
   };
 
-  return <SafeAreaView style={styles.safe}>
-    <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" />
+  return <SafeAreaView style={styles.safe} edges={['top','bottom','left','right']}>
+    <StatusBar barStyle="dark-content" backgroundColor="#FFFFFF" translucent={false} />
     {screen === 'chat' ? renderChat() : screen !== 'main' ? renderDirectoryScreen() : <>
-      <View style={styles.appHeader}><TopBrand /><Pressable style={styles.headerAction} onPress={() => setNotice('Notifications will appear here when accounts are connected.')}><Text style={styles.headerActionText}>♧</Text></Pressable></View>
+      <View style={styles.appHeader}><TopBrand /><Pressable style={styles.headerAction} accessibilityLabel="Notifications" onPress={() => setNotice('Notifications will appear here when accounts are connected.')}><Bell size={19} color={TEAL_DARK} /></Pressable></View>
       <View style={styles.flex}>{renderMain()}</View>
       {notice && tab !== 'Communities' ? <Pressable onPress={() => setNotice('')} style={styles.noticeBar}><Text style={styles.notice}>{notice}  ×</Text></Pressable> : null}
       <View style={styles.bottomNav}>
         {([
-          ['Chats', '◉'], ['Calls', '◌'], ['Communities', '♧'], ['Discover', '⌕'], ['Profile', '○']
-        ] as [Tab, string][]).map(([name, icon]) => <Pressable key={name} onPress={() => goTab(name)} style={styles.navItem}>
-          <Text style={[styles.navIcon, tab === name && styles.navIconActive]}>{icon}</Text>
+          { name: 'Chats', Icon: MessageCircle }, { name: 'Calls', Icon: Phone }, { name: 'Communities', Icon: Users }, { name: 'Discover', Icon: Compass }, { name: 'Profile', Icon: UserRound }
+        ] as const).map(({ name, Icon }) => <Pressable key={name} onPress={() => goTab(name)} style={styles.navItem} accessibilityRole="button" accessibilityLabel={name}>
+          <Icon size={20} color={tab === name ? TEAL : '#98A5A1'} strokeWidth={tab === name ? 2.3 : 1.8} />
           <Text style={[styles.navLabel, tab === name && styles.navLabelActive]}>{name}</Text>
         </Pressable>)}
       </View>
@@ -233,7 +241,8 @@ const styles = StyleSheet.create({
   pageSub: { color: MUTED, fontSize: 13, marginTop: 5, lineHeight: 19, marginBottom: 18 },
   roundAction: { width: 42, height: 42, borderRadius: 21, backgroundColor: PALE, alignItems: 'center', justifyContent: 'center' },
   roundActionText: { color: TEAL, fontSize: 26, lineHeight: 29 },
-  searchInput: { height: 46, backgroundColor: '#F3F7F6', borderRadius: 13, paddingHorizontal: 15, color: INK, fontSize: 14, marginBottom: 19, borderWidth: 1, borderColor: '#EDF2F0' },
+  searchWrap: { height: 46, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#F3F7F6', borderRadius: 13, paddingHorizontal: 14, marginBottom: 19, borderWidth: 1, borderColor: '#EDF2F0' },
+  searchInput: { flex: 1, height: 46, paddingHorizontal: 0, color: INK, fontSize: 14 },
   sectionRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },
   sectionHeading: { color: MUTED, fontSize: 10, fontWeight: '800', letterSpacing: 1.4, marginTop: 10, marginBottom: 8 },
   sectionHint: { color: MUTED, fontSize: 11 },
@@ -245,16 +254,14 @@ const styles = StyleSheet.create({
   chatRowTop: { flexDirection: 'row', alignItems: 'center', width: '100%' },
   chatName: { color: INK, fontSize: 15, fontWeight: '700' },
   chatRowName: { flex: 1, minWidth: 0, marginRight: 8 },
-  chatTime: { color: MUTED, fontSize: 10, width: 72, textAlign: 'right', flexShrink: 0 },
+  chatTime: { color: MUTED, fontSize: 10, width: 82, minWidth: 82, textAlign: 'right', flexShrink: 0 },
   unreadTime: { color: TEAL, fontWeight: '800' },
   chatRowBottom: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 5 },
   chatPreview: { color: MUTED, fontSize: 12, flex: 1, marginRight: 8 },
   unreadBadge: { minWidth: 19, height: 19, borderRadius: 10, backgroundColor: TEAL, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },
   unreadText: { color: '#FFFFFF', fontSize: 10, fontWeight: '800' },
-  bottomNav: { minHeight: 60, borderTopWidth: 1, borderTopColor: LINE, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', backgroundColor: '#FFFFFF', paddingHorizontal: 2, paddingVertical: 5 },
+  bottomNav: { minHeight: 68, borderTopWidth: 1, borderTopColor: LINE, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', backgroundColor: '#FFFFFF', paddingHorizontal: 4, paddingTop: 7, paddingBottom: 9 },
   navItem: { flex: 1, minWidth: 0, alignItems: 'center', justifyContent: 'center', gap: 3, paddingHorizontal: 1 },
-  navIcon: { color: '#98A5A1', fontSize: 19, height: 22, lineHeight: 22 },
-  navIconActive: { color: TEAL },
   navLabel: { color: '#98A5A1', fontSize: 8, fontWeight: '600', textAlign: 'center' },
   navLabelActive: { color: TEAL, fontWeight: '800' },
   chatHeader: { height: 62, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 9, borderBottomWidth: 1, borderBottomColor: LINE, gap: 8 },
@@ -264,13 +271,17 @@ const styles = StyleSheet.create({
   chatStatus: { color: MUTED, fontSize: 10, marginTop: 3 },
   messagesArea: { flex: 1, backgroundColor: '#F4F8F6' },
   messagesContent: { padding: 14, paddingBottom: 24 },
-  encryptionNote: { backgroundColor: '#FFF8E6', borderRadius: 10, padding: 10, alignSelf: 'center', maxWidth: '92%', marginBottom: 18 },
-  encryptionText: { color: '#857044', fontSize: 10, lineHeight: 15, textAlign: 'center' },
+  previewNote: { flexDirection: 'row', alignItems: 'center', gap: 7, backgroundColor: PALE, borderRadius: 10, padding: 10, alignSelf: 'center', maxWidth: '94%', marginBottom: 18 },
+  encryptionText: { flex: 1, color: TEAL_DARK, fontSize: 10, lineHeight: 15, textAlign: 'center' },
+  messageSender: { color: TEAL_DARK, fontSize: 11, fontWeight: '800', marginBottom: 4 },
+  messageMeta: { flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: 4, marginTop: 4 },
+  voiceMessage: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  voiceDuration: { color: INK, fontSize: 12, fontWeight: '700' },
   messageBubble: { maxWidth: '82%', borderRadius: 13, paddingHorizontal: 12, paddingTop: 9, paddingBottom: 6, marginBottom: 9 },
   myMessage: { backgroundColor: '#DDF4E8', alignSelf: 'flex-end', borderTopRightRadius: 3 },
   theirMessage: { backgroundColor: '#FFFFFF', alignSelf: 'flex-start', borderTopLeftRadius: 3 },
   messageText: { color: INK, fontSize: 14, lineHeight: 20 },
-  messageTime: { color: '#87938F', fontSize: 9, textAlign: 'right', marginTop: 4 },
+  messageTime: { color: '#87938F', fontSize: 9, textAlign: 'right' },
   composer: { flexDirection: 'row', alignItems: 'flex-end', padding: 9, gap: 8, backgroundColor: '#F8FAF9', borderTopWidth: 1, borderTopColor: LINE },
   composerInput: { flex: 1, minHeight: 42, maxHeight: 100, borderRadius: 22, backgroundColor: '#FFFFFF', paddingHorizontal: 16, paddingTop: 11, paddingBottom: 10, color: INK, borderWidth: 1, borderColor: LINE, fontSize: 14 },
   sendButton: { width: 42, height: 42, borderRadius: 21, backgroundColor: TEAL, alignItems: 'center', justifyContent: 'center' },
@@ -295,7 +306,7 @@ const styles = StyleSheet.create({
   cardTitle: { color: INK, fontSize: 17, fontWeight: '800', textAlign: 'center' },
   cardBody: { color: MUTED, fontSize: 12, textAlign: 'center', lineHeight: 19, marginTop: 8 },
   communityCard: { flexDirection: 'row', alignItems: 'center', gap: 12, padding: 15, borderRadius: 14, borderWidth: 1, borderColor: LINE, marginBottom: 10 },
-  communityIcon: { fontSize: 26, width: 42, textAlign: 'center' },
+  communityIcon: { width: 42, height: 42, borderRadius: 13, backgroundColor: PALE, alignItems: 'center', justifyContent: 'center' },
   discoverBanner: { backgroundColor: TEAL_DARK, borderRadius: 18, padding: 20, marginBottom: 17 },
   bannerEyebrow: { color: '#B9E6DC', fontSize: 9, letterSpacing: 1.5, fontWeight: '800' },
   bannerTitle: { color: '#FFFFFF', fontSize: 22, fontWeight: '800', marginTop: 10, lineHeight: 28 },

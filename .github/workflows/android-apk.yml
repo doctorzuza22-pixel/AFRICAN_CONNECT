@@ -24,6 +24,13 @@ jobs:
         run: npm install
       - name: TypeScript check
         run: npx tsc --noEmit
+      - name: Prepare Firebase Android config (optional until owner setup)
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > google-services.json
+          fi
       - name: Expo config validation
         run: npx expo config --type public
       - name: Generate Android project

@@ -189,3 +189,31 @@ Do not build these later-only items during the current phases.
 ---
 
 This file is the master scope baseline for African Connect. Do not add features that are not listed here without the founder explicitly approving a change to this plan.
+
+
+## Phase 2.5 — Design and accessibility polish (version 0.2.7)
+
+### Fixed black header and theme accent
+- Use a permanent pure-black (#000000) top header on authentication, main, chat and secondary screens in both Light and Dark modes.
+- Centre and enlarge the existing official AC logo in the main app header; retain the exact founder-supplied asset without redrawing or recolouring it.
+- Add a full-width 3–4px accent line directly beneath the header. The line follows the selected Default, Pink, Blue, Purple, Green or Gold theme.
+- Keep Android status-bar time, battery and system icons light/white against the black header.
+- Apply the selected theme colour to search borders, buttons, active navigation, message bubbles, delivery/read ticks and links.
+
+### Contrast and readable text
+- Maintain high-contrast headings, labels, placeholders, helper text and links on every authentication and signed-in screen in Light and Dark modes.
+- Dark-mode text must not inherit dark foreground colours from shared styles. Search placeholders and icons remain readable.
+
+### Accessibility — text size
+- Settings → Accessibility → Text size: Small, Default, Large and Extra Large.
+- Include an immediate live preview and persist the selected size per signed-in user in `user_preferences.text_size`.
+- Respect Android system font scaling in addition to the in-app size setting.
+- Scale messages, chat lists, profiles, settings, buttons and bottom-navigation labels.
+- Keep controls flexible and wrapping so Extra Large text does not overlap or clip.
+
+### Chats visual polish
+- Theme-coloured search outline and readable placeholder.
+- Empty Chats state uses a subtle AC / African-inspired pattern treatment and a theme-coloured “Find people” action.
+- Active bottom-navigation icon and label use the selected theme colour; inactive items remain muted grey.
+
+**Build boundary:** This is a design/accessibility-only maintenance build. Do not implement Communities, Discover or Calls functionality, and do not alter the official logo asset.

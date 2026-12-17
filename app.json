@@ -2,7 +2,7 @@
   "expo": {
     "name": "African Connect",
     "slug": "african-connect",
-    "version": "0.2.6",
+    "version": "0.2.7",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "scheme": "africanconnect",
@@ -12,7 +12,7 @@
     },
     "android": {
       "package": "com.africanconnect.app",
-      "versionCode": 3,
+      "versionCode": 4,
       "edgeToEdgeEnabled": false,
       "navigationBarColor": "#FFFFFF",
       "navigationBarDividerColor": "#E7EEEC",

@@ -2,7 +2,7 @@
   "expo": {
     "name": "African Connect",
     "slug": "african-connect",
-    "version": "0.2.5",
+    "version": "0.2.6",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "scheme": "africanconnect",
@@ -12,17 +12,18 @@
     },
     "android": {
       "package": "com.africanconnect.app",
-      "versionCode": 2,
+      "versionCode": 3,
       "edgeToEdgeEnabled": false,
       "navigationBarColor": "#FFFFFF",
       "navigationBarDividerColor": "#E7EEEC",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/ac-logo.png",
+        "foregroundImage": "./assets/ac-adaptive-foreground.png",
         "backgroundColor": "#000000"
       }
     },
     "web": {
-      "bundler": "metro"
+      "bundler": "metro",
+      "favicon": "./assets/ac-favicon.png"
     },
     "plugins": [
       [
@@ -40,9 +41,9 @@
         }
       ]
     ],
-    "icon": "./assets/ac-logo.png",
+    "icon": "./assets/ac-official-icon.png",
     "splash": {
-      "image": "./assets/ac-logo.png",
+      "image": "./assets/ac-splash.png",
       "resizeMode": "contain",
       "backgroundColor": "#000000"
     }

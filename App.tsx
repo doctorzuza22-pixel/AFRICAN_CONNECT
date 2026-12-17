@@ -36,7 +36,7 @@ const initialChats: Chat[] = [
   ]},
   { id: 5, name: 'Lerato', initials: 'L', avatarUri: 'https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&crop=faces&w=160&h=160&q=85', preview: '0:42', time: 'Tue', unread: 0, voice: true, messages: [
     { id: 1, text: 'Voice message', mine: false, voice: true, time: '13:42' }
-  ]}
+  ]},
   { id: 6, name: 'Soweto Food & Makers', initials: 'SM', preview: 'Kabelo: Saturday vendor list is ready', time: 'Tue', unread: 1, group: true, messages: [
     { id: 1, text: 'Saturday vendor list is ready', mine: false, sender: 'Kabelo', time: '10:18' }
   ]}

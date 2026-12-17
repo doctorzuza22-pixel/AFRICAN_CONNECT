@@ -4,7 +4,7 @@
     "slug": "african-connect",
     "version": "0.1.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "scheme": "africanconnect",
     "ios": {
       "supportsTablet": true,
@@ -15,7 +15,11 @@
       "versionCode": 1,
       "edgeToEdgeEnabled": false,
       "navigationBarColor": "#FFFFFF",
-      "navigationBarDividerColor": "#E7EEEC"
+      "navigationBarDividerColor": "#E7EEEC",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/ac-logo.webp",
+        "backgroundColor": "#000000"
+      }
     },
     "web": {
       "bundler": "metro"
@@ -35,6 +39,12 @@
           "enableBackgroundPlayback": false
         }
       ]
-    ]
+    ],
+    "icon": "./assets/ac-logo.webp",
+    "splash": {
+      "image": "./assets/ac-logo.webp",
+      "resizeMode": "contain",
+      "backgroundColor": "#000000"
+    }
   }
 }

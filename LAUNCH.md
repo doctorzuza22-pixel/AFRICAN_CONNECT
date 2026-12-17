@@ -1,6 +1,6 @@
-# ZuzaChat — Phase 5 Launch Checklist
+# African Connect — Phase 5 Launch Checklist
 
-Version 0.6.0 · Android versionCode 9 · Package com.zuzachat.app
+Version 0.6.1 · Android versionCode 10 · Package com.africanconnect.app
 
 ## Scope
 Launch polish only. No payments, no group calls and no new social features.
@@ -8,7 +8,7 @@ Launch polish only. No payments, no group calls and no new social features.
 ## Push notifications — owner setup required
 1. Create/select the Expo account; run `eas login` and `eas project:init`.
 2. Copy the actual generated EAS project ID into `expo.extra.eas.projectId` in `app.json`. No placeholder ID is supplied.
-3. In Firebase Console, register an Android app with package exactly `com.zuzachat.app`. Download `google-services.json`; keep it private and out of Git.
+3. In Firebase Console, register an Android app with package exactly `com.africanconnect.app`. Download `google-services.json`; keep it private and out of Git.
 4. Base64-encode the exact `google-services.json` locally and save it as the GitHub Actions secret `GOOGLE_SERVICES_JSON_BASE64`. For EAS builds, add the same value as a private EAS environment variable. The dynamic `app.config.js` decodes it during build and enables `android.googleServicesFile`; `.gitignore` excludes the file. Do not commit it.
 5. Enable Firebase Cloud Messaging HTTP v1. Create a least-privilege Google service account with FCM send permission and upload its JSON securely using Expo's FCM V1 credential flow / `eas credentials`. Never commit or share the key.
 6. Rebuild after EAS/FCM setup. Test on two physical Android devices.
@@ -33,7 +33,7 @@ Launch polish only. No payments, no group calls and no new social features.
 
 ## Google Play
 - Confirm legal operator identity, support email and public Privacy Policy / Terms URLs. In-app legal screens are drafts pending legal review.
-- Confirm app name ZuzaChat, permanent package `com.zuzachat.app`, icon, splash, version 0.6.0 and versionCode 9 before listing creation.
+- Confirm app name African Connect, permanent package `com.africanconnect.app`, icon, splash, version 0.6.1 and versionCode 10 before listing creation.
 - Create Play Console listing; complete store description, category, contact details, target audience and content rating.
 - Enable Play App Signing and create/secure an upload key. AAB from GitHub is only a build artifact; signing must be verified before upload.
 - Data safety must truthfully disclose: account information (email, user ID, profile); user-generated content (messages, voice notes, profile/business/community content); app activity (message/call metadata); device identifiers (push token); diagnostics only if configured. Confirm encryption in transit, sharing, deletion and optionality from actual deployed configuration. Do not claim end-to-end encryption.

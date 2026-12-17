@@ -1,25 +1,25 @@
 {
   "expo": {
-    "name": "African Connect",
-    "slug": "african-connect",
-    "version": "0.5.0",
+    "name": "ZuzaChat",
+    "slug": "zuzachat",
+    "version": "0.6.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
-    "scheme": "africanconnect",
+    "scheme": "zuzachat",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.africanconnect.app",
+      "bundleIdentifier": "com.zuzachat.app",
       "infoPlist": {
         "NSCameraUsageDescription": "African Connect uses your camera only during one-to-one video calls.",
         "NSMicrophoneUsageDescription": "African Connect uses your microphone during voice and video calls and when recording voice notes."
       }
     },
     "android": {
-      "package": "com.africanconnect.app",
-      "versionCode": 8,
+      "package": "com.zuzachat.app",
+      "versionCode": 9,
       "edgeToEdgeEnabled": false,
-      "navigationBarColor": "#FFFFFF",
-      "navigationBarDividerColor": "#E7EEEC",
+      "navigationBarColor": "#000000",
+      "navigationBarDividerColor": "#000000",
       "adaptiveIcon": {
         "foregroundImage": "./assets/ac-adaptive-foreground.png",
         "backgroundColor": "#000000"
@@ -49,7 +49,15 @@
           "enableBackgroundPlayback": false
         }
       ],
-      "@config-plugins/react-native-webrtc"
+      "@config-plugins/react-native-webrtc",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/ac-official-icon.png",
+          "color": "#087F78",
+          "defaultChannel": "messages"
+        }
+      ]
     ],
     "icon": "./assets/ac-official-icon.png",
     "splash": {

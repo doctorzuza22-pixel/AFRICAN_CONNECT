@@ -276,3 +276,22 @@ This file is the master scope baseline for African Connect. Do not add features 
 - Preserve official logo, black header, theme accent line and five-tab navigation.
 - African-pattern empty state, theme colours, dark/light mode and in-app/system text scaling.
 - Calls remains a placeholder and is not implemented in this phase.
+
+
+## Phase 4A — One-to-one voice calls only (version 0.4.0)
+
+**Scope lock:** direct one-to-one voice calls only. No video calls, group calls, payments, monetisation or creator payouts. Preserve official logo, black header, theme accent, five-tab navigation order, dark/light mode and text-size accessibility.
+
+- Calls tab: incoming, outgoing, missed and declined history with peer photo/name, timestamp and callback to a one-to-one chat.
+- One-to-one chat header voice-call action; disabled in group/community chats.
+- Incoming/outgoing call UI, accept/decline/end, mute, speaker route, timer, microphone permission explanation and foreground vibration/ringtone.
+- 30-second no-answer timeout; persist busy, declined, missed, ended and failed states; add a chat system-style call event.
+- WebRTC audio only (video disabled), free public STUN endpoints. Supabase Realtime private Broadcast carries offer/answer signalling; calls table stores history/status.
+- **Production requirement:** public STUN alone is insufficient on many mobile carrier/Wi-Fi NATs. A TURN relay is needed for reliable production connectivity. No paid TURN credentials or secrets are hardcoded; configure securely later.
+- Incoming calls work while app is open. Background push is not enabled in this build: it needs an EAS project ID, device push-token registration and a trusted server-side Expo Push sender; do not claim guaranteed background wake-up.
+- Native Android build required; Expo Go does not include WebRTC native code. Android microphone/audio-routing permissions are added through app config.
+- No audio recording or storage.
+
+**Supabase:** calls table, caller/receiver-only RLS, caller insert, participant status updates, and private Realtime topic authorization for call participants and each user's inbox.
+
+**Excluded:** video/group calls, payments, ads, subscriptions and creator payouts.

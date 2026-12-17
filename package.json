@@ -32,7 +32,8 @@
     "@config-plugins/react-native-webrtc": "13.0.0",
     "expo-notifications": "~0.32.16",
     "expo-constants": "~18.0.13",
-    "expo-network": "~8.0.7"
+    "expo-network": "~8.0.7",
+    "expo-splash-screen": "~31.0.10"
   },
   "devDependencies": {
     "@types/react": "~19.1.10",

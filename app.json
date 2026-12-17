@@ -26,6 +26,14 @@
         {
           "photosPermission": "Allow African Connect to access photos so you can set your profile picture."
         }
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Allow African Connect to access your microphone to record voice notes.",
+          "enableBackgroundRecording": false,
+          "enableBackgroundPlayback": false
+        }
       ]
     ]
   }

@@ -2,7 +2,7 @@
   "expo": {
     "name": "African Connect",
     "slug": "african-connect",
-    "version": "0.6.1",
+    "version": "0.7.0",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "scheme": "africanconnect",
@@ -10,13 +10,13 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.africanconnect.app",
       "infoPlist": {
-        "NSCameraUsageDescription": "African Connect uses your camera only during one-to-one video calls.",
-        "NSMicrophoneUsageDescription": "African Connect uses your microphone during voice and video calls and when recording voice notes."
+        "NSCameraUsageDescription": "African Connect uses your camera to capture photos and short videos for Status updates and during one-to-one video calls.",
+        "NSMicrophoneUsageDescription": "African Connect uses your microphone for voice calls, video calls and voice Status updates."
       }
     },
     "android": {
       "package": "com.africanconnect.app",
-      "versionCode": 10,
+      "versionCode": 11,
       "edgeToEdgeEnabled": false,
       "navigationBarColor": "#000000",
       "navigationBarDividerColor": "#000000",
@@ -38,7 +38,8 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow African Connect to access photos so you can set a profile photo, cover photo or chat wallpaper."
+          "photosPermission": "Allow African Connect to access photos and videos you choose to share in Status updates, profile photos and chat wallpapers.",
+          "cameraPermission": "Allow African Connect to use your camera to capture photos and videos for Status updates."
         }
       ],
       [

@@ -44,3 +44,13 @@ Launch polish only. No payments, no group calls and no new social features.
 
 ## Owner-only actions still required
 Expo account/EAS project ID; Firebase app and FCM service account; Supabase function deployment, secrets and webhooks; TURN provider credentials; Play Console, upload signing and public legal URLs; physical-device/background/network tests; final Data safety declarations.
+
+
+## Phase 6 — Status migration and cleanup setup
+1. Apply `supabase/migrations/0020_phase_6_status.sql` to the linked Supabase project.
+2. Deploy Edge Function `cleanup-expired-statuses`.
+3. Set `STATUS_CLEANUP_SECRET` to a long random value. The function also uses project-provided `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`; never put the service-role key in the mobile app.
+4. Schedule an hourly HTTP POST to `https://wssmtyyaqymlkjbxjwtw.supabase.co/functions/v1/cleanup-expired-statuses` with header `x-cleanup-secret: <your secret>`. Supabase Cron or an external scheduler can call this endpoint. RLS hides expired statuses immediately; this job physically removes expired storage files and rows.
+5. Validate the private `status-media` bucket limits (25 MB) and MIME allow-list from the migration.
+6. Test with multiple accounts: privacy audiences, hidden users, block enforcement, reshare and original expiry, viewer timestamps, reactions, chat/community forwarding, deletion and cleanup.
+7. Build version 0.7.0 (Android versionCode 11). Android package remains `com.africanconnect.app`.

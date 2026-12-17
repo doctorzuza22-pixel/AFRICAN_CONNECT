@@ -49,16 +49,7 @@
           "enableBackgroundPlayback": false
         }
       ],
-      "@config-plugins/react-native-webrtc",
-      [
-        "expo-splash-screen",
-        {
-          "image": "./assets/ac-logo.png",
-          "imageWidth": 230,
-          "resizeMode": "contain",
-          "backgroundColor": "#000000"
-        }
-      ]
+      "@config-plugins/react-native-webrtc"
     ],
     "icon": "./assets/ac-official-icon.png",
     "splash": {

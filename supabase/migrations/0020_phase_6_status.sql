@@ -1,7 +1,7 @@
 -- Phase 6: Status updates, privacy, views, reactions, shares and expiry
 create table if not exists public.statuses (
  id uuid primary key default gen_random_uuid(), owner_id uuid not null references auth.users(id) on delete cascade,
- status_type text not null check(status_type in ('photo','video','voice','text')), caption text, text_content text,
+ status_type text not null check(status_type in ('photo','video','voice','text')), caption text, text_content text, duration_seconds integer check(duration_seconds is null or duration_seconds between 1 and 60),
  bg_color text not null default '#087F78' check(bg_color ~ '^#[0-9A-Fa-f]{6}$'), media_path text,
  privacy_mode text not null default 'my_chats' check(privacy_mode in ('everyone','my_chats')),
  hidden_user_ids uuid[] not null default '{}', allow_sharing boolean not null default false,
@@ -77,10 +77,10 @@ create policy status_select_visible on public.statuses for select to authenticat
 drop policy if exists status_insert_own on public.statuses;
 create policy status_insert_own on public.statuses for insert to authenticated with check(
  owner_id=auth.uid() and (original_status_id is null or exists(select 1 from public.statuses o where o.id=original_status_id and o.allow_sharing=true and private.can_view_status_record(o.id)))
- and expires_at<=now()+interval '24 hours'+interval '2 minutes' and expires_at>now()
+ and expires_at<=now()+interval '24 hours'+interval '2 minutes' and expires_at>now() and (duration_seconds is null or duration_seconds between 1 and 60)
 );
 drop policy if exists status_update_own on public.statuses;
-create policy status_update_own on public.statuses for update to authenticated using(owner_id=auth.uid()) with check(owner_id=auth.uid());
+create policy status_update_own on public.statuses for update to authenticated using(owner_id=auth.uid()) with check(owner_id=auth.uid() and expires_at<=created_at+interval '24 hours'+interval '2 minutes');
 drop policy if exists status_delete_own on public.statuses;
 create policy status_delete_own on public.statuses for delete to authenticated using(owner_id=auth.uid());
 

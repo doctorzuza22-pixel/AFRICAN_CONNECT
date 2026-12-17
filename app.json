@@ -13,7 +13,9 @@
     "android": {
       "package": "com.africanconnect.app",
       "versionCode": 1,
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": false,
+      "navigationBarColor": "#FFFFFF",
+      "navigationBarDividerColor": "#E7EEEC"
     },
     "web": {
       "bundler": "metro"

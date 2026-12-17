@@ -120,8 +120,14 @@ Listings and discovery first:
 - Supabase
 - APK
 
-### Phase 2 — NOW
-Finish Chats properly.
+### Phase 2 — DONE
+- Group chats with sender names
+- Voice notes: record, upload, play and show duration
+- Sent/read ticks
+- Unread counts
+- Conversation search
+- Contact discovery from real profiles
+- Realtime and persistent chat history
 
 
 ### Phase 2.5 — Profile & Personalisation (NOW)

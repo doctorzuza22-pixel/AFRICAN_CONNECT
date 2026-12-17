@@ -8,3 +8,6 @@ ios/
 *.keystore
 .env
 .env.*
+
+# Private Firebase Android configuration
+google-services.json

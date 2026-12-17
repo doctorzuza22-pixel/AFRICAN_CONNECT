@@ -1,4 +1,4 @@
-name: Build African Connect Android APK
+name: Build ZuzaChat Android APK and AAB
 
 on:
   workflow_dispatch:
@@ -15,6 +15,7 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
@@ -24,17 +25,29 @@ jobs:
         run: npm install
       - name: TypeScript check
         run: npx tsc --noEmit
+      - name: Expo config validation
+        run: npx expo config --type public
       - name: Generate Android project
         run: npx expo prebuild --platform android --no-install
-      - name: Build standalone release APK
+      - name: Build release APK
         working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleRelease
+      - name: Build release Android App Bundle
+        working-directory: android
+        run: ./gradlew bundleRelease
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: AFRICAN-CONNECT-APK
+          name: ZUZACHAT-0.6.0-APK
           path: android/app/build/outputs/apk/release/app-release.apk
           if-no-files-found: error
+          retention-days: 14
+      - name: Upload AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: ZUZACHAT-0.6.0-AAB-unsigned-or-debug-signed
+          path: android/app/build/outputs/bundle/release/app-release.aab
+          if-no-files-found: warn
           retention-days: 14

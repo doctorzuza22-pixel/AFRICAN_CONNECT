@@ -1,6 +1,6 @@
 {
-  "name": "african-connect",
-  "version": "0.1.0",
+  "name": "zuzachat",
+  "version": "0.6.0",
   "private": true,
   "main": "node_modules/expo/AppEntry.js",
   "scripts": {
@@ -29,7 +29,9 @@
     "expo-asset": "~12.0.14",
     "react-native-webrtc": "124.0.6",
     "react-native-incall-manager": "^4.2.1",
-    "@config-plugins/react-native-webrtc": "13.0.0"
+    "@config-plugins/react-native-webrtc": "13.0.0",
+    "expo-notifications": "~0.32.16",
+    "expo-constants": "~18.0.13"
   },
   "devDependencies": {
     "@types/react": "~19.1.10",

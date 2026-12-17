@@ -24,7 +24,7 @@ Launch polish only. No payments, no group calls and no new social features.
 6. Verify calls on separate carrier/Wi-Fi networks before launch.
 
 ## Supabase
-- Apply `0017_phase_5_launch_readiness`.
+- Apply migrations `0017_phase_5_launch_readiness`, `0018_enforce_user_blocks_for_messages_and_calls` and `0019_block_enforcement_call_policy`.
 - Deploy `push-events`, `turn-credentials`, `delete-account`.
 - Configure both database webhooks and Edge Function secrets.
 - Test push token, report and block RLS with two unrelated accounts.

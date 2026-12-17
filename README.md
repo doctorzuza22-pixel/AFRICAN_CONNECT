@@ -1,69 +1,71 @@
-# AFRICAN CONNECT 🌍
+# African Connect
 
-**Connecting African Communities**  
-One Africa. One Connection. Endless Possibilities.
+**Africa-first communication, community and business platform.** Messaging is at the centre. African Connect is not a Facebook feed or a basic WhatsApp copy.
 
-## Repository status
+## Official brand
 
-This repository currently contains an early Expo / React Native / TypeScript Android application prototype. It is **not a finished messaging platform or production service**.
+The original founder-supplied AC/Africa logo is stored at `assets/ac-logo.png` and used for the app header, sign-in screen, launcher icon and splash screen. Do not redraw or replace it with a placeholder.
 
-## Implemented in the current prototype
+## Current Android app
 
-- Messaging-first interface with Chats, Calls, Communities, Discover and Profile navigation.
-- Sample conversation inbox and sample message history.
-- Local-only message composition and display inside the selected sample conversation.
-- Search across sample conversation names.
-- Visible back arrows and Android hardware-back handling for the prototype's secondary screens.
-- Demo business directory with country preference and local-first sorting.
-- Placeholder entry screens for marketplace, health and services.
-- GitHub Actions workflow for an Android release APK build.
-- TypeScript check before Android project generation.
+Expo / React Native / TypeScript. Android first; iOS later. Backend: Supabase.
 
-## Not implemented / not live
+### Implemented in Phase 1 and Phase 2
 
-The current app does not yet provide:
-- User registration, login, password reset, identity or age verification.
-- Server-backed contacts, one-to-one messaging, group messaging or message delivery between devices.
-- Message persistence across app restarts, read receipts, typing status, presence or push notifications.
-- Voice/video calling, voice notes, photo/video/file sharing or end-to-end encryption.
-- Live communities, moderation, blocking, reporting or child/teen safety controls.
-- Real merchant accounts, persistent listings, product inventory, checkout, orders, refunds or payments.
-- Real health providers, appointments, medical records or healthcare services.
-- Live travel, jobs, music, property, vehicle or financial-service integrations.
-- Admin/reviewer console, production audit logs or real business verification.
-- The supplied original African Connect logo and final launcher/adaptive icons.
+- Email and password authentication through Supabase Auth.
+- Supabase-backed profiles and profile photos.
+- One-to-one and group conversations created from real registered profiles.
+- Persistent message history and realtime message delivery.
+- Group sender names.
+- Voice-note recording, private upload, playback and duration.
+- Sent/read ticks and per-conversation unread counts.
+- Search across conversations and discovery of registered profiles.
+- Five bottom-navigation destinations only: Chats, Calls, Communities, Discover, Profile.
 
-Sample people, messages and listings are demonstration data. A message typed in this build stays in local app memory and is not delivered to another person. Do not use this build to submit personal identity, health or payment information.
+### Phase 2.5 — Profile & Personalisation
+
+- Edit profile: profile photo, cover photo, full name, username, profession, bio, country, province/state, town/city, optional phone and optional business name.
+- Profession and town/city shown on own and public profile screens.
+- Appearance settings: System default, Light mode, Dark mode.
+- Theme colours: Default, Pink, Blue, Purple, Green, Gold.
+- Per-user appearance preferences persisted in Supabase.
+- Global chat wallpaper and per-conversation wallpaper override.
+- Gallery wallpaper uploads stored privately; built-in African geometric pattern choices.
+- Wallpaper preview and reset controls.
+- Safe-area aware top/bottom layout and Android hardware-back handling for secondary screens.
+
+## Delivery phases
+
+- Phase 1 — DONE: authentication, profiles, one-to-one realtime messaging and Android APK.
+- Phase 2 — DONE: complete core Chats features.
+- Phase 2.5 — CURRENT: profile and personalisation.
+- Phase 3 — NEXT: Communities and Discover business directory.
+- Phase 4: Discover category listings — Marketplace/shopping, Services, Health, Music, Cars, Property.
+- Phase 5: Voice calls, video calls and call history.
+
+Calls, Communities and Discover are not being built as part of Phase 2.5. Payments, delivery, advertising and encryption remain later-only items and are not part of this build.
+
+## Supabase migrations
+
+Migrations are in `supabase/migrations`. Phase 2.5 adds public profile fields, private per-user preferences, a public-read profile-media bucket with owner-only writes, and a private chat-wallpapers bucket with owner-only access. User preferences are protected by RLS and are not publicly readable.
 
 ## Build
 
-Requires Node.js 22 and Java 17 for the configured Android workflow.
+The GitHub Actions workflow `.github/workflows/android-apk.yml` runs:
 
 ```bash
 npm install
-npm run typecheck
+npx tsc --noEmit
 npx expo prebuild --platform android --no-install
 cd android
 ./gradlew assembleRelease
 ```
 
-GitHub Actions runs the TypeScript check and creates an Android release APK artifact on pushes to `main`.
+The APK is uploaded as the `AFRICAN-CONNECT-APK` workflow artifact. A successful CI build confirms compilation and packaging; physical-device testing is still required for camera/gallery permissions, uploads, audio, and multi-account realtime behaviour.
 
-## Security and integrations
+## Security notes
 
-Production messaging requires a secured backend, authenticated accounts, access control, abuse prevention, privacy controls, operational monitoring and security testing. Payments, identity verification, healthcare, music and other partner services require authorised providers, credentials, agreements and country-specific compliance review.
-
-Never commit API secrets, passwords or identity documents. Do not collect identity or health data until the relevant secure service and retention policy are implemented.
-
-## Planned delivery sequence
-
-1. Stabilise and test the Android client and navigation.
-2. Receive and install the approved original logo and launcher assets.
-3. Select and configure the production backend and authentication.
-4. Implement persistent accounts, contacts, direct/group messaging and notifications.
-5. Implement privacy, reporting, blocking, moderation and child/teen protections before public messaging launch.
-6. Implement merchant onboarding, seller verification review, catalogue, orders and payment-provider integration.
-7. Add healthcare and other services only through appropriate providers and agreements.
-8. Add iOS distribution, localisation, accessibility and production operations.
-
-A successful APK build confirms that the code compiled and packaged. It does not by itself prove the app is production-ready or tested on a physical device.
+- Profile writes and user preferences are restricted by Supabase Row Level Security.
+- Profile media is publicly readable for profile display; uploads, replacements and deletes are limited to the owning user's folder.
+- Chat wallpaper files are stored in a private bucket and accessible only to their owner.
+- Never put service-role keys or other server secrets in the mobile app.

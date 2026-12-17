@@ -28,7 +28,7 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow African Connect to access photos so you can set your profile picture."
+          "photosPermission": "Allow African Connect to access photos so you can set a profile photo, cover photo or chat wallpaper."
         }
       ],
       [

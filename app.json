@@ -1,22 +1,22 @@
 {
   "expo": {
-    "name": "ZuzaChat",
-    "slug": "zuzachat",
-    "version": "0.6.0",
+    "name": "African Connect",
+    "slug": "african-connect",
+    "version": "0.6.1",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
-    "scheme": "zuzachat",
+    "scheme": "africanconnect",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.zuzachat.app",
+      "bundleIdentifier": "com.africanconnect.app",
       "infoPlist": {
         "NSCameraUsageDescription": "African Connect uses your camera only during one-to-one video calls.",
         "NSMicrophoneUsageDescription": "African Connect uses your microphone during voice and video calls and when recording voice notes."
       }
     },
     "android": {
-      "package": "com.zuzachat.app",
-      "versionCode": 9,
+      "package": "com.africanconnect.app",
+      "versionCode": 10,
       "edgeToEdgeEnabled": false,
       "navigationBarColor": "#000000",
       "navigationBarDividerColor": "#000000",

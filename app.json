@@ -19,6 +19,14 @@
     },
     "web": {
       "bundler": "metro"
-    }
+    },
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow African Connect to access photos so you can set your profile picture."
+        }
+      ]
+    ]
   }
 }

@@ -337,7 +337,7 @@ This file is the master scope baseline for African Connect. Do not add features 
 
 **Scope lock:** launch readiness only. No payments, no group calls and no new social features.
 
-- Expo push-token registration, user-owned `push_tokens` rows protected by RLS, webhook-driven push sender for new messages and incoming one-to-one voice/video calls, and notification tap routing.
+- Expo push-token registration, user-owned `push_tokens` rows protected by RLS, webhook-driven push sender for new messages and incoming one-to-one voice/video calls, and notification tap routing. Supabase migrations: `0017_phase_5_launch_readiness`, `0018_enforce_user_blocks_for_messages_and_calls`, `0019_block_enforcement_call_policy`.
 - Owner must link the EAS project, configure Firebase FCM v1 credentials and create Supabase Database Webhooks; see `LAUNCH.md`.
 - TURN credentials are issued by an authenticated Edge Function from server-side secrets. STUN remains the fallback when TURN is not configured.
 - ZuzaChat display name, slug and deep-link scheme; Android package `com.zuzachat.app`; iOS bundle identifier `com.zuzachat.app`; app version 0.6.0 and Android versionCode 9. Preserve the supplied logo/icon artwork.

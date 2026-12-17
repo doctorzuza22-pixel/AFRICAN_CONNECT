@@ -250,3 +250,29 @@ This file is the master scope baseline for African Connect. Do not add features 
 - No Discover directory/listings or Calls implementation in this phase.
 - Do not alter the official logo or reorder/remove bottom navigation destinations.
 - Preserve Phase 2.5 black header, theme accent line, appearance settings and accessibility.
+
+## Phase 3B — Discover business directory only (version 0.3.1)
+
+**Scope lock:** implement the Discover business directory only. Do not implement Calls, voice calls, video calls or call history. Preserve the five bottom navigation destinations and their exact order: Chats, Calls, Communities, Discover, Profile. Keep the black header, selected-theme accent line, official AC logo asset, dark/light mode and text-size accessibility.
+
+### Discover directory
+- Search by business name, profession/service, town and province; multi-word searches match across fields.
+- Categories: Retail, Salon/Barber, Food, Transport, Builder/Plumber/Electrician, Mechanic, Church, School, Health, Stokvel/Finance, Farming and Other Services.
+- Featured businesses and Near my town sections, populated only from real listings.
+- No fabricated real-world businesses or fake seed records. Start with an empty directory; future development samples must be unmistakably labelled Sample.
+
+### Business profiles and actions
+- Photo/logo, name, category, description, town/province, phone, WhatsApp number, opening hours and verified badge.
+- Message in app, phone dialler, WhatsApp link, native Share and Report listing.
+- Owners can edit/delete their own listing. Creation requires profile photo and town; maximum 2 listings per user.
+- is_verified is manually controlled in Supabase by the project owner only. Clients cannot self-verify.
+
+### Supabase
+- businesses table: public read, owner-only update/delete; create_business_listing RPC enforces profile eligibility and listing limit.
+- business_reports table and public business-photos bucket with uploader-folder restrictions.
+- No fake business seed data.
+
+### Design and accessibility
+- Preserve official logo, black header, theme accent line and five-tab navigation.
+- African-pattern empty state, theme colours, dark/light mode and in-app/system text scaling.
+- Calls remains a placeholder and is not implemented in this phase.

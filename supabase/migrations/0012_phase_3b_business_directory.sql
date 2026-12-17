@@ -1,0 +1,43 @@
+-- Phase 3B: Discover business directory only.
+create table if not exists public.businesses(id uuid primary key default gen_random_uuid(),owner_id uuid not null references auth.users(id) on delete cascade,photo_url text,name text not null check(length(trim(name)) between 2 and 100),category text not null check(category in ('Retail','Salon/Barber','Food','Transport','Builder/Plumber/Electrician','Mechanic','Church','School','Health','Stokvel/Finance','Farming','Other Services')),description text not null default '' check(length(description)<=1500),town text not null,province text not null,phone_number text,whatsapp_number text,opening_hours text not null default '',is_verified boolean not null default false,created_at timestamptz not null default now(),updated_at timestamptz not null default now());
+create index if not exists businesses_location_category_idx on public.businesses(category,province,town);
+create index if not exists businesses_name_search_idx on public.businesses using gin(to_tsvector('simple',name||' '||coalesce(description,'')||' '||category||' '||town||' '||province));
+create index if not exists businesses_owner_idx on public.businesses(owner_id);
+alter table public.businesses enable row level security;
+drop policy if exists "Public can read business listings" on public.businesses;
+create policy "Public can read business listings" on public.businesses for select to anon,authenticated using(true);
+drop policy if exists "Owners can update their business listings" on public.businesses;
+create policy "Owners can update their business listings" on public.businesses for update to authenticated using(owner_id=(select auth.uid())) with check(owner_id=(select auth.uid()));
+drop policy if exists "Owners can delete their business listings" on public.businesses;
+create policy "Owners can delete their business listings" on public.businesses for delete to authenticated using(owner_id=(select auth.uid()));
+grant select on public.businesses to anon,authenticated;
+revoke insert,update,delete on public.businesses from anon,authenticated;
+grant update(name,photo_url,category,description,town,province,phone_number,whatsapp_number,opening_hours,updated_at) on public.businesses to authenticated;
+grant delete on public.businesses to authenticated;
+create or replace function public.create_business_listing(p_name text,p_photo_url text,p_category text,p_description text,p_town text,p_province text,p_phone_number text,p_whatsapp_number text,p_opening_hours text) returns uuid language plpgsql security definer set search_path=public as $$
+declare v_uid uuid:=auth.uid(); v_count integer; v_id uuid;
+begin
+ if v_uid is null then raise exception 'Sign in to create a business listing'; end if;
+ if not exists(select 1 from public.profiles p where p.id=v_uid and nullif(trim(coalesce(p.avatar_url,'')),'') is not null and nullif(trim(coalesce(p.city,'')),'') is not null) then raise exception 'Add a profile photo and town to your profile before creating a listing'; end if;
+ perform pg_advisory_xact_lock(hashtextextended(v_uid::text,0));
+ select count(*) into v_count from public.businesses where owner_id=v_uid;
+ if v_count>=2 then raise exception 'You can create up to 2 business listings'; end if;
+ if p_category not in ('Retail','Salon/Barber','Food','Transport','Builder/Plumber/Electrician','Mechanic','Church','School','Health','Stokvel/Finance','Farming','Other Services') then raise exception 'Choose a valid business category'; end if;
+ if length(trim(coalesce(p_name,''))) not between 2 and 100 then raise exception 'Business name must be 2 to 100 characters'; end if;
+ if nullif(trim(coalesce(p_town,'')),'') is null or nullif(trim(coalesce(p_province,'')),'') is null then raise exception 'Town and province are required'; end if;
+ insert into public.businesses(owner_id,name,photo_url,category,description,town,province,phone_number,whatsapp_number,opening_hours) values(v_uid,trim(p_name),nullif(trim(p_photo_url),''),p_category,coalesce(p_description,''),trim(p_town),trim(p_province),nullif(trim(p_phone_number),''),nullif(trim(p_whatsapp_number),''),coalesce(p_opening_hours,'')) returning id into v_id; return v_id;
+end; $$;
+revoke all on function public.create_business_listing(text,text,text,text,text,text,text,text,text) from public,anon;
+grant execute on function public.create_business_listing(text,text,text,text,text,text,text,text,text) to authenticated;
+create table if not exists public.business_reports(id uuid primary key default gen_random_uuid(),business_id uuid not null references public.businesses(id) on delete cascade,reporter_id uuid not null references auth.users(id) on delete cascade,reason text not null check(length(trim(reason)) between 3 and 500),created_at timestamptz not null default now(),unique(business_id,reporter_id));
+alter table public.business_reports enable row level security;
+drop policy if exists "Users can report business listings" on public.business_reports;
+create policy "Users can report business listings" on public.business_reports for insert to authenticated with check(reporter_id=(select auth.uid()));
+grant insert on public.business_reports to authenticated;
+insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types) values('business-photos','business-photos',true,5242880,array['image/jpeg','image/png','image/webp']) on conflict(id) do update set public=true,file_size_limit=5242880,allowed_mime_types=array['image/jpeg','image/png','image/webp'];
+drop policy if exists "Business photos are publicly readable" on storage.objects;
+create policy "Business photos are publicly readable" on storage.objects for select to public using(bucket_id='business-photos');
+drop policy if exists "Users upload business photos into own folder" on storage.objects;
+create policy "Users upload business photos into own folder" on storage.objects for insert to authenticated with check(bucket_id='business-photos' and (storage.foldername(name))[1]=(select auth.uid())::text);
+drop policy if exists "Users update own business photos" on storage.objects;
+create policy "Users update own business photos" on storage.objects for update to authenticated using(bucket_id='business-photos' and (storage.foldername(name))[1]=(select auth.uid())::text) with check(bucket_id='business-photos' and (storage.foldername(name))[1]=(select auth.uid())::text);

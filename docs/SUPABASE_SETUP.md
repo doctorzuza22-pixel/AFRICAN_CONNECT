@@ -29,3 +29,24 @@ This is a first backend foundation, not a complete production messaging system. 
 
 ## 5. Important security note
 Run the SQL migration in a fresh Supabase project and verify the resulting policies before adding real users. Test cross-account access (a user outside a conversation must not read its messages or membership). The app must use only the publishable/anon key; Row Level Security is the boundary protecting user data.
+
+
+## Phase 2 — Chats
+
+Migration `0004_phase_2_chat_voice_notes_read_state.sql` adds:
+- `messages.message_type` for text or voice messages
+- `messages.audio_path` and `messages.duration_seconds`
+- A private `voice-notes` Storage bucket (15 MB maximum per file)
+- Storage policies that allow only conversation members to read voice notes and only the uploading member to upload into their own folder
+- An update policy allowing each member to update only their own `conversation_members.last_read_at` read marker
+
+The Chats screen now supports:
+- Creating direct conversations and named group conversations from real registered profiles
+- Sender names on group messages
+- Text search across the signed-in user's conversation list
+- Unread message counts based on each member's `last_read_at`
+- One-tick sent and double-tick read state (all other members must have opened/read past that message)
+- Voice-note recording with microphone permission, upload to private Storage, signed playback URLs and visible duration
+- Realtime message updates and read-marker updates
+
+Voice notes are capped at five minutes in the database. Calls, Communities, Discover and category listings remain outside Phase 2. The five existing bottom-navigation destinations and existing branding component are intentionally unchanged.

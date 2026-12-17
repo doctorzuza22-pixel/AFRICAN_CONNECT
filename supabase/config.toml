@@ -1,0 +1,8 @@
+[functions.push-events]
+verify_jwt = false
+
+[functions.turn-credentials]
+verify_jwt = true
+
+[functions.delete-account]
+verify_jwt = true

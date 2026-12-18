@@ -355,3 +355,18 @@ This file is the master scope baseline for African Connect. Do not add features 
 - Add a React render error boundary, fatal JavaScript error recovery UI and on-device startup diagnostics.
 - Guard notification handler initialization and Supabase session restoration; record failures without exposing credentials.
 - Release version 0.6.2, Android versionCode 12.
+
+
+## Phase 6 — Status + African emoji/sticker pack (version 0.7.0)
+
+**In progress — do not begin Phase 7 until the founder tests this build and explicitly says continue.**
+
+- Preserve app name African Connect, slug, scheme, package/bundle ID `com.africanconnect.app`, auth, one-to-one and group chat, voice notes, communities, Discover, one-to-one voice/video calls, themes and five-tab navigation.
+- Chats receives a Status strip with My Status first and other people's updates; unseen and viewed ring states; status create flow for text, photo, video (60-second limit) and voice (60-second limit).
+- Status media is uploaded to the private `status-media` bucket. Status tables and storage objects use RLS. Status privacy defaults to My chats only; hidden-user exclusions, mute records, reactions, views, sharing records and 24-hour expiry are included.
+- Status reply creates a direct chat message with quoted Status text and source reference.
+- Add African emoji/sticker picker with recent/favourites saved per user, search, African animal/food/place/culture collections and all 54 African country flags. Sticker selections can be sent in chat.
+- Version 0.7.0; Android versionCode 13.
+- Remaining release gates: complete visual/device verification of Status viewer gestures, share/forward controls, reaction/viewer detail, sticker overlays and expiry file cleanup; confirm automatic 24-hour Storage cleanup is deployed; verify chat voice notes and calls on a physical device. Do not mark those items complete until tested.
+
+**Supabase migration:** `0020_phase_6_status_and_african_stickers.sql`. The existing connected database currently has migrations 0001–0019 applied; run 0020 after those. Every new public table has RLS enabled and owner/participant policies; private Storage bucket has object policies.

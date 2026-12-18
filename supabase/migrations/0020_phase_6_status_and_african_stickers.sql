@@ -244,3 +244,9 @@ create policy "Owners delete status media" on storage.objects
     bucket_id = 'status-media'
     and (storage.foldername(name))[1] = (select auth.uid())::text
   );
+
+-- Quoted Status metadata on existing chat messages (added after statuses exists).
+alter table public.messages
+  add column if not exists quoted_status_id uuid references public.statuses(id) on delete set null,
+  add column if not exists quoted_status_text text,
+  add column if not exists quoted_status_media_path text;

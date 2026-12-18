@@ -1,5 +1,6 @@
 -- Phase 6: invoke private Status expiry cleanup every 15 minutes.
 create extension if not exists pg_cron with schema pg_catalog;
+create schema if not exists net;
 create extension if not exists pg_net with schema net;
 
 select cron.unschedule(jobid)

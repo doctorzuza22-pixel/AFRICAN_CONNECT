@@ -1,0 +1,33 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+export type AfricanPick = { emoji: string; label: string; sticker?: boolean };
+type Props = { visible: boolean; userId: string; isDark: boolean; primary: string; onClose: () => void; onSelect: (item: AfricanPick) => void };
+
+const flags: AfricanPick[] = [
+['🇩🇿','Algeria'],['🇦🇴','Angola'],['🇧🇯','Benin'],['🇧🇼','Botswana'],['🇧🇫','Burkina Faso'],['🇧🇮','Burundi'],['🇨🇻','Cabo Verde'],['🇨🇲','Cameroon'],['🇨🇫','Central African Republic'],['🇹🇩','Chad'],['🇰🇲','Comoros'],['🇨🇬','Congo'],['🇨🇩','DR Congo'],['🇨🇮','Côte d’Ivoire'],['🇩🇯','Djibouti'],['🇪🇬','Egypt'],['🇬🇶','Equatorial Guinea'],['🇪🇷','Eritrea'],['🇸🇿','Eswatini'],['🇪🇹','Ethiopia'],['🇬🇦','Gabon'],['🇬🇲','Gambia'],['🇬🇭','Ghana'],['🇬🇳','Guinea'],['🇬🇼','Guinea-Bissau'],['🇰🇪','Kenya'],['🇱🇸','Lesotho'],['🇱🇷','Liberia'],['🇱🇾','Libya'],['🇲🇬','Madagascar'],['🇲🇼','Malawi'],['🇲🇱','Mali'],['🇲🇷','Mauritania'],['🇲🇺','Mauritius'],['🇲🇦','Morocco'],['🇲🇿','Mozambique'],['🇳🇦','Namibia'],['🇳🇪','Niger'],['🇳🇬','Nigeria'],['🇷🇼','Rwanda'],['🇸🇹','São Tomé and Príncipe'],['🇸🇳','Senegal'],['🇸🇨','Seychelles'],['🇸🇱','Sierra Leone'],['🇸🇴','Somalia'],['🇿🇦','South Africa'],['🇸🇸','South Sudan'],['🇸🇩','Sudan'],['🇹🇿','Tanzania'],['🇹🇬','Togo'],['🇹🇳','Tunisia'],['🇺🇬','Uganda'],['🇿🇲','Zambia'],['🇿🇼','Zimbabwe']
+].map(([emoji,label])=>({emoji,label,sticker:false}));
+const data: Record<string,AfricanPick[]> = {
+'Recent':[],
+'Smileys':['😀','😂','🥰','😍','😎','🤔','😮','😭','🙌','👏','🔥','💯'].map((emoji)=>({emoji,label:emoji})),
+'African Animals':['🦁','🐘','🦏','🐃','🐆','🦒','🦓','🦛','🐊','🦦','🦌','🦤','🐆','🦍','🦩'].map((emoji,i)=>({emoji,label:['Lion','Elephant','Rhino','Buffalo','Leopard','Giraffe','Zebra','Hippo','Crocodile','Meerkat','Springbok','Ostrich','Cheetah','Gorilla','Flamingo'][i]})),
+'Fruits & Food':['🌰','🥭','🍉','🍍','🌽','🍖','🪱','🍩','🥩'].map((emoji,i)=>({emoji,label:['Morula / Marula','Baobab fruit','Mango','Watermelon','Pineapple / Pap','Braai','Mopane worms','Magwinya','Biltong'][i]})),
+'Flags':flags,
+'Buildings & Places':[['🏛️','Three Dikgosi Monument'],['🌉','Kazungula Bridge'],['🌊','Victoria Falls'],['🛶','Okavango Delta'],['⛰️','Table Mountain'],['🏢','Union Buildings'],['🌉','Nelson Mandela Bridge'],['🌉','Victoria Falls Bridge'],['🌉','Maputo-Katembe Bridge'],['🛖','Rondavel'],['🛖','Kgotla'],['🌳','Baobab tree']].map(([emoji,label])=>({emoji,label,sticker:true})),
+'Bridges':['🌉','🌁','🌉','🌉'].map((emoji,i)=>({emoji,label:['Kazungula Bridge','Nelson Mandela Bridge','Victoria Falls Bridge','Maputo-Katembe Bridge'][i],sticker:true})),
+'Culture':[['🥁','Djembe drum'],['📣','Vuvuzela'],['🚐','Taxi / combi'],['🎩','Makarapa'],['🧵','Shweshwe cloth'],['🧣','Headwrap'],['🌳','Morula tree']].map(([emoji,label])=>({emoji,label,sticker:true})),
+'Hands':['👋','🤝','🙏','✊','🫶','👏','🤲'].map(emoji=>({emoji,label:emoji})),
+'Hearts':['❤️','🧡','💛','💚','💙','💜','🖤','🤍','💖','💞'].map(emoji=>({emoji,label:emoji}))
+};
+const categories = Object.keys(data);
+
+export default function AfricanEmojiPicker({visible,userId,isDark,primary,onClose,onSelect}:Props){
+ const [category,setCategory]=useState('Recent'),[search,setSearch]=useState(''),[recent,setRecent]=useState<AfricanPick[]>([]),[favourites,setFavourites]=useState<AfricanPick[]>([]);
+ const bg=isDark?'#151A17':'#FFFFFF',surface=isDark?'#222A25':'#F2F5F3',fg=isDark?'#F3F6F4':'#172321',muted=isDark?'#A7B2AC':'#697771';
+ useEffect(()=>{if(!visible)return;Promise.all([AsyncStorage.getItem('@ac_emoji_recent_'+userId),AsyncStorage.getItem('@ac_emoji_favourites_'+userId)]).then(([r,f])=>{try{setRecent(r?JSON.parse(r):[]);setFavourites(f?JSON.parse(f):[])}catch{setRecent([]);setFavourites([])}})},[visible,userId]);
+ const current=useMemo(()=>{const list=category==='Recent'?recent:category==='Favourites'?favourites:(data[category]||[]);return search.trim()?Object.values(data).flat().filter(x=>(x.label+' '+x.emoji).toLowerCase().includes(search.toLowerCase())):list},[category,search,recent,favourites]);
+ const choose=async(item:AfricanPick)=>{const next=[item,...recent.filter(x=>x.label!==item.label)].slice(0,30);setRecent(next);await AsyncStorage.setItem('@ac_emoji_recent_'+userId,JSON.stringify(next));onSelect(item);onClose()};
+ const toggleFavourite=async(item:AfricanPick)=>{const next=favourites.some(x=>x.label===item.label)?favourites.filter(x=>x.label!==item.label):[item,...favourites];setFavourites(next);await AsyncStorage.setItem('@ac_emoji_favourites_'+userId,JSON.stringify(next))};
+ return <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}><View style={{flex:1,justifyContent:'flex-end',backgroundColor:'#0008'}}><View style={{height:'78%',backgroundColor:bg,borderTopLeftRadius:22,borderTopRightRadius:22,paddingTop:16,paddingHorizontal:14}}><View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:12}}><Text style={{color:fg,fontSize:18,fontWeight:'800'}}>African emoji & stickers</Text><Pressable onPress={onClose}><Text style={{color:primary,fontWeight:'800'}}>Close</Text></Pressable></View><TextInput value={search} onChangeText={setSearch} placeholder="Search lion, Botswana, bridge, morula…" placeholderTextColor={muted} style={{backgroundColor:surface,color:fg,borderRadius:12,paddingHorizontal:14,paddingVertical:11,marginBottom:10}}/><ScrollView horizontal showsHorizontalScrollIndicator={false} style={{maxHeight:44,marginBottom:10}}>{['Recent','Favourites',...categories.filter(x=>x!=='Recent')].map(x=><Pressable key={x} onPress={()=>{setCategory(x);setSearch('')}} style={{paddingHorizontal:12,paddingVertical:9,borderRadius:20,marginRight:7,backgroundColor:category===x?primary:surface}}><Text style={{color:category===x?'#FFFFFF':fg,fontSize:12,fontWeight:'700'}}>{x}</Text></Pressable>)}</ScrollView><ScrollView contentContainerStyle={{flexDirection:'row',flexWrap:'wrap',paddingBottom:28}}>{current.map((item,i)=><View key={item.label+'-'+i} style={{width:'20%',alignItems:'center',paddingVertical:8}}><Pressable onPress={()=>choose(item)} onLongPress={()=>toggleFavourite(item)} style={{width:54,height:58,alignItems:'center',justifyContent:'center',borderRadius:12,backgroundColor:item.sticker?surface:'transparent'}}><Text style={{fontSize:29}}>{item.emoji}</Text></Pressable><Text numberOfLines={2} style={{color:muted,fontSize:9,textAlign:'center',marginTop:2}}>{item.label}</Text></View>)}</ScrollView><Text style={{color:muted,fontSize:10,textAlign:'center',paddingBottom:8}}>Tap to insert · Hold to favourite · {flags.length} African country flags</Text></View></View></Modal>;
+}

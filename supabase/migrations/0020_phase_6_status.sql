@@ -1,126 +1,252 @@
--- Phase 6: Status updates, privacy, views, reactions, shares and expiry
-create table if not exists public.statuses (
- id uuid primary key default gen_random_uuid(), owner_id uuid not null references auth.users(id) on delete cascade,
- status_type text not null check(status_type in ('photo','video','voice','text')), caption text, text_content text, duration_seconds integer check(duration_seconds is null or duration_seconds between 1 and 60),
- bg_color text not null default '#087F78' check(bg_color ~ '^#[0-9A-Fa-f]{6}$'), media_path text,
- privacy_mode text not null default 'my_chats' check(privacy_mode in ('everyone','my_chats')),
- hidden_user_ids uuid[] not null default '{}', allow_sharing boolean not null default false,
- original_status_id uuid references public.statuses(id) on delete cascade,
- original_owner_id uuid references auth.users(id) on delete set null,
- expires_at timestamptz not null default(now()+interval '24 hours'), created_at timestamptz not null default now(),
- constraint status_text_payload check(status_type<>'text' or (text_content is not null and length(trim(text_content))>0))
-);
-create index if not exists statuses_owner_created_idx on public.statuses(owner_id,created_at desc);
-create index if not exists statuses_expiry_idx on public.statuses(expires_at);
-create index if not exists statuses_original_idx on public.statuses(original_status_id);
-create table if not exists public.status_views (
- id uuid primary key default gen_random_uuid(), status_id uuid not null references public.statuses(id) on delete cascade,
- viewer_id uuid not null references auth.users(id) on delete cascade, viewed_at timestamptz not null default now(), unique(status_id,viewer_id)
-);
-create index if not exists status_views_status_idx on public.status_views(status_id,viewed_at desc);
-create table if not exists public.status_reactions (
- id uuid primary key default gen_random_uuid(), status_id uuid not null references public.statuses(id) on delete cascade,
- user_id uuid not null references auth.users(id) on delete cascade, emoji text not null check(emoji in ('❤️','😂','😮','👏','🔥')),
- created_at timestamptz not null default now(), unique(status_id,user_id)
-);
-create table if not exists public.status_shares (
- id uuid primary key default gen_random_uuid(), original_status_id uuid not null references public.statuses(id) on delete cascade,
- shared_by uuid not null references auth.users(id) on delete cascade,
- share_target text not null check(share_target in ('status','chat','community')), target_id uuid not null,
- shared_status_id uuid references public.statuses(id) on delete cascade, created_at timestamptz not null default now(),
- constraint status_share_target_shape check((share_target='status' and shared_status_id is not null and target_id=shared_status_id) or (share_target<>'status' and shared_status_id is null))
-);
-create index if not exists status_shares_original_idx on public.status_shares(original_status_id,created_at desc);
-create table if not exists public.status_mutes (
- user_id uuid not null references auth.users(id) on delete cascade, muted_user_id uuid not null references auth.users(id) on delete cascade,
- created_at timestamptz not null default now(), primary key(user_id,muted_user_id), constraint status_mute_not_self check(user_id<>muted_user_id)
-);
-alter table public.messages add column if not exists status_reference_id uuid references public.statuses(id) on delete set null;
+-- Phase 6: Status and African emoji/sticker foundation (0.7.0)
+-- All exposed tables and storage objects are protected by RLS.
 
-create or replace function private.can_view_status_audience(p_owner uuid,p_privacy text,p_hidden uuid[])
-returns boolean language sql stable security definer set search_path=''
-as $$
- select case
-  when auth.uid() is null then false when auth.uid()=p_owner then true
-  when auth.uid()=any(coalesce(p_hidden,'{}'::uuid[])) then false
-  when exists(select 1 from public.user_blocks b where (b.blocker_id=auth.uid() and b.blocked_user_id=p_owner) or (b.blocker_id=p_owner and b.blocked_user_id=auth.uid())) then false
-  when p_privacy='everyone' then true
-  when p_privacy='my_chats' then exists(select 1 from public.conversation_members mine join public.conversations c on c.id=mine.conversation_id and c.conversation_type='direct' join public.conversation_members ownerm on ownerm.conversation_id=mine.conversation_id where mine.user_id=auth.uid() and ownerm.user_id=p_owner)
-  else false end;
-$$;
-create or replace function private.can_view_status_record(p_status uuid)
-returns boolean language plpgsql stable security definer set search_path=''
-as $$
-declare s record; o record;
-begin
- select owner_id,privacy_mode,hidden_user_ids,expires_at,original_status_id into s from public.statuses where id=p_status;
- if not found then return false; end if;
- if auth.uid()=s.owner_id then return true; end if;
- if s.expires_at<=now() or not private.can_view_status_audience(s.owner_id,s.privacy_mode,s.hidden_user_ids) then return false; end if;
- if s.original_status_id is not null then
-  select owner_id,privacy_mode,hidden_user_ids,expires_at,allow_sharing into o from public.statuses where id=s.original_status_id;
-  if not found or o.expires_at<=now() or not o.allow_sharing or not private.can_view_status_audience(o.owner_id,o.privacy_mode,o.hidden_user_ids) then return false; end if;
- end if;
- return true;
-end;
-$$;
-grant execute on function private.can_view_status_audience(uuid,text,uuid[]) to authenticated;
-grant execute on function private.can_view_status_record(uuid) to authenticated;
+alter table public.profiles
+  add column if not exists status_privacy text not null default 'my_chats_only'
+    check (status_privacy in ('everyone','my_chats_only','selected')),
+  add column if not exists status_hidden_user_ids uuid[] not null default '{}',
+  add column if not exists allow_status_sharing boolean not null default false;
+
+create table if not exists public.statuses (
+  id uuid primary key default gen_random_uuid(),
+  owner_id uuid not null references auth.users(id) on delete cascade,
+  media_type text not null check (media_type in ('image','video','voice','text','sticker')),
+  media_path text,
+  text_content text,
+  caption text check (caption is null or char_length(caption) <= 500),
+  background_color text,
+  duration_seconds integer check (duration_seconds is null or duration_seconds between 1 and 60),
+  shared_from_status_id uuid references public.statuses(id) on delete cascade,
+  shared_from_user_id uuid references auth.users(id) on delete set null,
+  created_at timestamptz not null default now(),
+  expires_at timestamptz not null default (now() + interval '24 hours'),
+  constraint status_content_present check (
+    (media_type in ('image','video','voice') and media_path is not null)
+    or (media_type in ('text','sticker') and text_content is not null)
+  ),
+  constraint status_shared_source_pair check (
+    (shared_from_status_id is null and shared_from_user_id is null)
+    or (shared_from_status_id is not null and shared_from_user_id is not null)
+  )
+);
+create index if not exists statuses_owner_created_idx on public.statuses(owner_id, created_at desc);
+create index if not exists statuses_expiry_idx on public.statuses(expires_at);
+create index if not exists statuses_shared_source_idx on public.statuses(shared_from_status_id);
+
+create table if not exists public.status_views (
+  status_id uuid not null references public.statuses(id) on delete cascade,
+  viewer_id uuid not null references auth.users(id) on delete cascade,
+  viewed_at timestamptz not null default now(),
+  primary key(status_id, viewer_id),
+  constraint status_viewer_not_owner check (viewer_id is not null)
+);
+create index if not exists status_views_viewer_idx on public.status_views(viewer_id, viewed_at desc);
+
+create table if not exists public.status_reactions (
+  id uuid primary key default gen_random_uuid(),
+  status_id uuid not null references public.statuses(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  reaction text not null check (reaction in ('❤️','😂','😍','😮','👏','🔥','🙏','👍')),
+  created_at timestamptz not null default now(),
+  unique(status_id, user_id)
+);
+
+create table if not exists public.status_shares (
+  id uuid primary key default gen_random_uuid(),
+  status_id uuid not null references public.statuses(id) on delete cascade,
+  shared_by uuid not null references auth.users(id) on delete cascade,
+  target_type text not null check (target_type in ('my_status','chat','community')),
+  target_id uuid,
+  created_at timestamptz not null default now(),
+  constraint status_share_target check (
+    (target_type = 'my_status' and target_id is null)
+    or (target_type in ('chat','community') and target_id is not null)
+  )
+);
+create index if not exists status_shares_status_idx on public.status_shares(status_id, created_at desc);
+
+create table if not exists public.status_mutes (
+  viewer_id uuid not null references auth.users(id) on delete cascade,
+  muted_user_id uuid not null references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key(viewer_id, muted_user_id),
+  check (viewer_id <> muted_user_id)
+);
 
 alter table public.statuses enable row level security;
 alter table public.status_views enable row level security;
 alter table public.status_reactions enable row level security;
 alter table public.status_shares enable row level security;
 alter table public.status_mutes enable row level security;
-drop policy if exists status_select_visible on public.statuses;
-create policy status_select_visible on public.statuses for select to authenticated using(private.can_view_status_record(id));
-drop policy if exists status_insert_own on public.statuses;
-create policy status_insert_own on public.statuses for insert to authenticated with check(
- owner_id=auth.uid() and (original_status_id is null or exists(select 1 from public.statuses o where o.id=original_status_id and o.allow_sharing=true and private.can_view_status_record(o.id)))
- and expires_at<=now()+interval '24 hours'+interval '2 minutes' and expires_at>now() and (duration_seconds is null or duration_seconds between 1 and 60)
-);
-drop policy if exists status_update_own on public.statuses;
-create policy status_update_own on public.statuses for update to authenticated using(owner_id=auth.uid()) with check(owner_id=auth.uid() and expires_at<=created_at+interval '24 hours'+interval '2 minutes');
-drop policy if exists status_delete_own on public.statuses;
-create policy status_delete_own on public.statuses for delete to authenticated using(owner_id=auth.uid());
 
-drop policy if exists status_views_select_owner_or_viewer on public.status_views;
-create policy status_views_select_owner_or_viewer on public.status_views for select to authenticated using(viewer_id=auth.uid() or exists(select 1 from public.statuses s where s.id=status_id and s.owner_id=auth.uid()));
-drop policy if exists status_views_insert_self on public.status_views;
-create policy status_views_insert_self on public.status_views for insert to authenticated with check(viewer_id=auth.uid() and private.can_view_status_record(status_id));
-drop policy if exists status_views_update_self on public.status_views;
-create policy status_views_update_self on public.status_views for update to authenticated using(viewer_id=auth.uid()) with check(viewer_id=auth.uid());
+create or replace function private.can_view_status(p_status_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select exists (
+    select 1
+    from public.statuses s
+    join public.profiles owner_profile on owner_profile.id = s.owner_id
+    where s.id = p_status_id
+      and s.expires_at > now()
+      and auth.uid() is not null
+      and (
+        s.owner_id = (select auth.uid())
+        or (
+          not exists (
+            select 1 from public.user_blocks b
+            where (b.blocker_id = s.owner_id and b.blocked_user_id = (select auth.uid()))
+               or (b.blocker_id = (select auth.uid()) and b.blocked_user_id = s.owner_id)
+          )
+          and not exists (
+            select 1 from public.status_mutes m
+            where m.viewer_id = (select auth.uid()) and m.muted_user_id = s.owner_id
+          )
+          and not ((select auth.uid()) = any(owner_profile.status_hidden_user_ids))
+          and (
+            owner_profile.status_privacy = 'everyone'
+            or (
+              owner_profile.status_privacy = 'my_chats_only'
+              and exists (
+                select 1
+                from public.conversation_members mine
+                join public.conversations c on c.id = mine.conversation_id and c.conversation_type = 'direct'
+                join public.conversation_members theirs on theirs.conversation_id = mine.conversation_id
+                where mine.user_id = s.owner_id
+                  and theirs.user_id = (select auth.uid())
+              )
+            )
+            or (
+              owner_profile.status_privacy = 'selected'
+              and not ((select auth.uid()) = any(owner_profile.status_hidden_user_ids))
+              and exists (
+                select 1
+                from public.conversation_members mine
+                join public.conversations c on c.id = mine.conversation_id and c.conversation_type = 'direct'
+                join public.conversation_members theirs on theirs.conversation_id = mine.conversation_id
+                where mine.user_id = s.owner_id
+                  and theirs.user_id = (select auth.uid())
+              )
+            )
+          )
+        )
+      )
+  );
+$$;
+revoke all on function private.can_view_status(uuid) from public, anon;
+grant execute on function private.can_view_status(uuid) to authenticated;
 
-drop policy if exists status_reactions_select_visible on public.status_reactions;
-create policy status_reactions_select_visible on public.status_reactions for select to authenticated using(private.can_view_status_record(status_id));
-drop policy if exists status_reactions_insert_self on public.status_reactions;
-create policy status_reactions_insert_self on public.status_reactions for insert to authenticated with check(user_id=auth.uid() and private.can_view_status_record(status_id));
-drop policy if exists status_reactions_update_self on public.status_reactions;
-create policy status_reactions_update_self on public.status_reactions for update to authenticated using(user_id=auth.uid()) with check(user_id=auth.uid() and private.can_view_status_record(status_id));
-drop policy if exists status_reactions_delete_self on public.status_reactions;
-create policy status_reactions_delete_self on public.status_reactions for delete to authenticated using(user_id=auth.uid());
+create policy "Visible unexpired statuses" on public.statuses
+  for select to authenticated using (private.can_view_status(id));
+create policy "Owners create statuses" on public.statuses
+  for insert to authenticated
+  with check (
+    owner_id = (select auth.uid())
+    and expires_at > now()
+    and expires_at <= created_at + interval '24 hours 1 minute'
+    and (
+      shared_from_status_id is null
+      or exists (
+        select 1 from public.statuses source
+        join public.profiles source_owner on source_owner.id = source.owner_id
+        where source.id = shared_from_status_id
+          and source.expires_at > now()
+          and source_owner.allow_status_sharing = true
+          and private.can_view_status(source.id)
+      )
+    )
+  );
+create policy "Owners update own statuses" on public.statuses
+  for update to authenticated using (owner_id = (select auth.uid()))
+  with check (owner_id = (select auth.uid()));
+create policy "Owners delete own statuses" on public.statuses
+  for delete to authenticated using (owner_id = (select auth.uid()));
 
-drop policy if exists status_shares_select_owner_or_sharer on public.status_shares;
-create policy status_shares_select_owner_or_sharer on public.status_shares for select to authenticated using(shared_by=auth.uid() or exists(select 1 from public.statuses s where s.id=original_status_id and s.owner_id=auth.uid()));
-drop policy if exists status_shares_insert_authorized on public.status_shares;
-create policy status_shares_insert_authorized on public.status_shares for insert to authenticated with check(
- shared_by=auth.uid() and private.can_view_status_record(original_status_id)
- and exists(select 1 from public.statuses s where s.id=original_status_id and s.allow_sharing=true)
- and ((share_target='status' and exists(select 1 from public.statuses s where s.id=shared_status_id and s.id=target_id and s.owner_id=auth.uid() and s.original_status_id=original_status_id))
-  or (share_target='chat' and exists(select 1 from public.conversation_members cm where cm.conversation_id=target_id and cm.user_id=auth.uid()))
-  or (share_target='community' and exists(select 1 from public.community_members cm where cm.community_id=target_id and cm.user_id=auth.uid() and cm.status='active')))
-);
-drop policy if exists status_shares_delete_sharer on public.status_shares;
-create policy status_shares_delete_sharer on public.status_shares for delete to authenticated using(shared_by=auth.uid());
-drop policy if exists status_mutes_manage_own on public.status_mutes;
-create policy status_mutes_manage_own on public.status_mutes for all to authenticated using(user_id=auth.uid()) with check(user_id=auth.uid() and user_id<>muted_user_id);
+create policy "Status viewers insert own view" on public.status_views
+  for insert to authenticated with check (
+    viewer_id = (select auth.uid()) and private.can_view_status(status_id)
+  );
+create policy "Status owners and viewers read views" on public.status_views
+  for select to authenticated using (
+    viewer_id = (select auth.uid())
+    or exists (select 1 from public.statuses s where s.id = status_id and s.owner_id = (select auth.uid()))
+  );
 
-insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
-values('status-media','status-media',false,26214400,array['image/jpeg','image/png','image/webp','video/mp4','audio/mp4','audio/m4a','audio/aac','audio/mpeg'])
-on conflict(id) do update set public=false,file_size_limit=26214400,allowed_mime_types=excluded.allowed_mime_types;
-drop policy if exists status_media_upload_own_folder on storage.objects;
-create policy status_media_upload_own_folder on storage.objects for insert to authenticated with check(bucket_id='status-media' and (storage.foldername(name))[1]=auth.uid()::text);
-drop policy if exists status_media_read_visible_status on storage.objects;
-create policy status_media_read_visible_status on storage.objects for select to authenticated using(bucket_id='status-media' and exists(select 1 from public.statuses s where s.media_path=name and private.can_view_status_record(s.id)));
-drop policy if exists status_media_delete_own_folder on storage.objects;
-create policy status_media_delete_own_folder on storage.objects for delete to authenticated using(bucket_id='status-media' and (storage.foldername(name))[1]=auth.uid()::text);
+create policy "Status reactions visible to owner and reactor" on public.status_reactions
+  for select to authenticated using (
+    user_id = (select auth.uid())
+    or exists (select 1 from public.statuses s where s.id = status_id and s.owner_id = (select auth.uid()))
+  );
+create policy "Users react to visible statuses" on public.status_reactions
+  for insert to authenticated with check (
+    user_id = (select auth.uid()) and private.can_view_status(status_id)
+  );
+create policy "Users remove own status reactions" on public.status_reactions
+  for delete to authenticated using (user_id = (select auth.uid()));
+
+create policy "Status shares visible to owner and sharer" on public.status_shares
+  for select to authenticated using (
+    shared_by = (select auth.uid())
+    or exists (select 1 from public.statuses s where s.id = status_id and s.owner_id = (select auth.uid()))
+  );
+create policy "Users share statuses when allowed" on public.status_shares
+  for insert to authenticated with check (
+    shared_by = (select auth.uid())
+    and private.can_view_status(status_id)
+    and exists (
+      select 1 from public.statuses s
+      join public.profiles p on p.id = s.owner_id
+      where s.id = status_id and p.allow_status_sharing = true
+    )
+  );
+
+create policy "Users manage their status mutes" on public.status_mutes
+  for all to authenticated
+  using (viewer_id = (select auth.uid()))
+  with check (viewer_id = (select auth.uid()));
+
+grant select, insert, update, delete on public.statuses to authenticated;
+grant select, insert on public.status_views to authenticated;
+grant select, insert, delete on public.status_reactions to authenticated;
+grant select, insert on public.status_shares to authenticated;
+grant select, insert, update, delete on public.status_mutes to authenticated;
+
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values (
+  'status-media',
+  'status-media',
+  false,
+  52428800,
+  array['image/jpeg','image/png','image/webp','video/mp4','video/quicktime','audio/mp4','audio/m4a','audio/aac']
+)
+on conflict (id) do update set
+  public = excluded.public,
+  file_size_limit = excluded.file_size_limit,
+  allowed_mime_types = excluded.allowed_mime_types;
+
+create policy "Owners upload status media" on storage.objects
+  for insert to authenticated with check (
+    bucket_id = 'status-media'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+    and (storage.foldername(name))[2] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+  );
+create policy "Visible status media can be read" on storage.objects
+  for select to authenticated using (
+    bucket_id = 'status-media'
+    and (storage.foldername(name))[2] ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$'
+    and private.can_view_status(((storage.foldername(name))[2])::uuid)
+  );
+create policy "Owners delete status media" on storage.objects
+  for delete to authenticated using (
+    bucket_id = 'status-media'
+    and (storage.foldername(name))[1] = (select auth.uid())::text
+  );
+
+-- Quoted Status metadata on existing chat messages (added after statuses exists).
+alter table public.messages
+  add column if not exists quoted_status_id uuid references public.statuses(id) on delete set null,
+  add column if not exists quoted_status_text text,
+  add column if not exists quoted_status_media_path text;

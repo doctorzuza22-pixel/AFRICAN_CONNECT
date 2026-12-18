@@ -369,4 +369,10 @@ This file is the master scope baseline for African Connect. Do not add features 
 - Version 0.7.0; Android versionCode 13.
 - Remaining release gates: complete visual/device verification of Status viewer gestures, share/forward controls, reaction/viewer detail, sticker overlays and expiry file cleanup; confirm automatic 24-hour Storage cleanup is deployed; verify chat voice notes and calls on a physical device. Do not mark those items complete until tested.
 
-**Supabase migration:** `0020_phase_6_status_and_african_stickers.sql`. The existing connected database currently has migrations 0001–0019 applied; run 0020 after those. Every new public table has RLS enabled and owner/participant policies; private Storage bucket has object policies.
+**Supabase migrations (ordered):**
+1. `0020_phase_6_status_and_african_stickers.sql` — status tables, profile privacy fields, chat quote fields, private bucket and RLS.
+2. `0021_phase_6_status_expiry_schedule.sql` — pg_cron + pg_net schedule to invoke the expiry Edge Function every 15 minutes.
+
+The connected database has migrations 0001–0019 already applied, and both 0020 and 0021 are now applied. All five new public Status tables have RLS enabled. The private `status-media` bucket has 50 MB object limits and read/write/delete Storage policies. Edge Function `expire-statuses` is deployed and the scheduled job `ac-expire-statuses-every-15-minutes` is active.
+
+**Remaining acceptance checks:** physical-device clean install and upgrade, voice note/call regression, viewer gestures and timing, community-post sticker picker, movable/resizable status sticker overlays, and original custom transparent sticker artwork. Keep Phase 7 blocked until Phase 6 is tested and these gaps are addressed.

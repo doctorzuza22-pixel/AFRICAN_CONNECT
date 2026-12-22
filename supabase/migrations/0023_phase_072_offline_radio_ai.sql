@@ -60,7 +60,8 @@ create policy "Public reads active radio ads" on public.radio_ads for select to 
 revoke all on public.artist_profiles,public.songs,public.radio_ads from anon,authenticated;
 grant select on public.artist_profiles,public.songs,public.radio_ads to anon,authenticated;
 grant insert on public.artist_profiles,public.songs,public.radio_plays,public.radio_reports to authenticated;
-grant select,insert,delete on public.radio_likes to authenticated;
+grant select,insert,update,delete on public.radio_likes to authenticated;
+grant select,insert,update,delete on public.business_drafts to authenticated;
 grant select on public.radio_plays,public.radio_reports to authenticated;
 insert into storage.buckets(id,name,public,file_size_limit,allowed_mime_types)
 values('radio-audio','radio-audio',false,15728640,array['audio/mpeg','audio/mp3','audio/mpeg3'])

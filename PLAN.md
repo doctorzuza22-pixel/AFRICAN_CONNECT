@@ -378,26 +378,27 @@ The connected database has migrations 0001–0019 already applied, and migration
 **Remaining acceptance checks:** physical-device clean install and upgrade, voice note/call regression, viewer gestures and timing, community-post sticker picker, movable/resizable status sticker overlays, and original custom transparent sticker artwork. Keep Phase 7 blocked until Phase 6 is tested and these gaps are addressed.
 
 
-## Phase 0.7.2 — offline, AI foundations and AC Radio (in progress)
+## Phase 0.7.2 — offline, AI business, camera export and AC Radio (in progress)
 
-### Implemented in source
-- Login already retains password visibility toggle and honest password-reset notice; the create-account prompt remains one line. Existing dark/light theme and black header are preserved.
-- Added a persistent per-user local cache helper and a text-message retry queue. Text sends use stable client_message_id values and a unique database index to prevent duplicate delivery on retry. Queue flushes when network returns.
-- Discover now has entry points for AI Business Helper, AC Radio and AI Camera preview.
-- AI Business Helper calls a signed-in Supabase Edge Function. Without OPENAI_API_KEY, or when offline/provider fails, it saves a manual draft on-device; no generated facts are fabricated.
-- AI Camera V2 provides local vibe preview overlays (Clean AI, Golden, Kasi Pop), before/after preview and intensity controls. It does not yet export a baked filter image. Business Pro background removal is explicitly Coming soon until a server-side image provider is configured.
-- AC Radio listener playback reads approved songs only, supports genre selection, play/pause/skip, likes and reports. Empty channels are honestly shown when no approved songs exist.
-- Added radio catalogue, artist, likes, reports, plays, ad tables and private audio/public cover storage policies. New song submissions are pending by default. Admin moderation Edge Function requires AC_RADIO_ADMIN_USER_IDS and service role secret; approval is manual while no fingerprint provider adapter is configured.
+### Implemented in source and exposed in the app
+- Login polish and Discover entry points for AC Radio, AI Business Helper and AI Camera V2. Existing branding, black header and theme behavior are retained.
+- Per-user cache helpers for profile, preferences, chats, communities, businesses and conversation messages. Text sends use stable client IDs and a unique database index for duplicate-safe retry.
+- Voice notes and Status text/photo/video/voice are persisted to a local media queue when offline and retried on reconnection. Status drafts are cached locally.
+- AI Business Helper has a server-side Supabase Edge Function and editable business fields for name, area, WhatsApp, category, description, services, prices, hours, tags and Status caption. Publish uses the existing business-listing RPC and then writes the extra fields under owner RLS. Missing key/offline/provider failure saves a manual draft; no unsupported facts or prices are invented.
+- AI Camera V2 supports local Clean AI, Golden and Kasi Pop preview overlays, intensity, before/after, export to Photos and typed poster title/date/place. Business Pro background removal is explicitly Coming soon.
+- AC Radio artist upload supports MP3 and cover selection, artist/song details, permission checkbox, 15 MB upload limit, SHA-256 duplicate hash and pending moderation. Listener playback is restricted to approved songs.
+- Radio admin UI calls a server-side allowlisted moderation function to list pending songs/reports and approve/reject/remove songs or ban an artist. No client-side service-role access.
 
-### Supabase migration and secrets
-- Apply supabase/migrations/0023_phase_072_offline_radio_ai.sql after 0022.
-- Deploy ai-business-helper with OPENAI_API_KEY (optional) and OPENAI_MODEL (optional).
-- Deploy radio-moderation with AC_RADIO_ADMIN_USER_IDS (comma-separated auth user UUIDs) and SUPABASE_SERVICE_ROLE_KEY (Supabase provides URL/anon vars). Never ship service role or provider secrets in the app.
-- Optional future fingerprint provider secrets: ACRCLOUD_ACCESS_KEY and ACRCLOUD_ACCESS_SECRET. The adapter is not implemented; keep all songs on manual review until it is.
+### Supabase migration and deployment
+- Apply `supabase/migrations/0023_phase_072_offline_radio_ai.sql` after 0022.
+- Deploy `ai-business-helper` and `radio-moderation`.
+- Optional AI env vars: `OPENAI_API_KEY`, `OPENAI_MODEL`.
+- Required radio admin allowlist: `AC_RADIO_ADMIN_USER_IDS` (comma-separated Supabase Auth UUIDs). Edge Function service-role key must be set server-side only.
+- No fingerprint adapter is active. Keep manual review; do not claim ACRCloud checks. See `docs/PHASE_072_SETUP.md`.
 
-### Explicitly not complete
-- Offline cache currently stores chats, communities, businesses and selected conversation messages; message queue covers text only. Voice notes, status uploads and business photo uploads are not yet queued. No automated kill/reopen airplane-mode test has been run.
-- AI Business Helper generates a preview and can populate existing business form fields, but it does not yet persist category/service/tags/caption in the business record. Existing create_business_listing still enforces profile requirements and listing limits.
-- AI Camera preview overlays are not baked/exported to a new image; Poster templates, Pro background removal, undo/export, and credits are not implemented.
-- AC Radio artist upload, MP3 metadata/hash extraction client, fingerprint adapter, admin moderation UI, artist profiles/chat/book actions, ads insertion every three songs, and boost checkout/activation UI are not implemented. Radio ad tables are schema foundations only; no real payments exist.
-- No end-to-end device QA or airplane-mode kill/reopen test has been run. This phase remains in progress pending migration, environment setup and remaining client flows.
+### Remaining release limitations
+- Business listing photos cannot yet be queued offline; create a manual draft and upload the photo after reconnecting.
+- MP3 ID3 metadata extraction and acoustic fingerprint matching are not implemented. Hash duplicate detection and manual review are active.
+- AC Radio ad insertion/boost activation and payment are not implemented; no real payments.
+- No airplane-mode kill/reopen or physical-device test has been run. Validate migration, function secrets and admin allowlist in the user's Supabase project before testing server-dependent flows.
+- APK must pass the final GitHub Actions run and be verified as an uploaded artifact before release is called testable.

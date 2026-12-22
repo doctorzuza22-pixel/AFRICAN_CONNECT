@@ -1,22 +1,50 @@
 # African Connect 0.7.2 setup
 
-## Supabase migration
-Apply `supabase/migrations/0023_phase_072_offline_radio_ai.sql` after migration 0022.
+## Apply migration 0023
 
-## Edge Function
-Deploy `ai-business-helper`:
+Apply `supabase/migrations/0023_phase_072_offline_radio_ai.sql` after migration 0022, using Supabase SQL Editor or the CLI:
+
+```sh
+supabase db push
+```
+
+The migration adds:
+- `messages.client_message_id` and a unique partial index for duplicate-safe queued delivery.
+- Business listing fields `services`, `price_list`, `tags`, `status_caption`, plus `verification_tier` defaulting to `Informal`.
+- Owner-only `business_drafts`.
+- AC Radio `artist_profiles`, `songs`, `radio_plays`, `radio_likes`, `radio_reports`, `radio_ads`, RLS and Storage buckets/policies.
+- Private `radio-audio` bucket (15 MB MP3 limit) and public `radio-covers` bucket (5 MB image limit).
+
+Do not run migration 0023 before 0022.
+
+## Deploy Edge Functions
+
 ```sh
 supabase functions deploy ai-business-helper
-supabase secrets set OPENAI_API_KEY=...
+supabase functions deploy radio-moderation
+supabase secrets set OPENAI_API_KEY=YOUR_SERVER_SIDE_KEY
 supabase secrets set OPENAI_MODEL=gpt-4o-mini
+supabase secrets set AC_RADIO_ADMIN_USER_IDS=UUID1,UUID2
 ```
-The function checks the signed-in user. If OPENAI_API_KEY is absent it returns a manual-mode response; it does not fabricate generated content. Never put this key in the mobile app.
 
-## Radio moderation
-Radio uploads are pending by default. With no fingerprint provider, every submission remains manual_review and must be checked by an administrator before approval. The migration does not grant client-side admin privileges. Admin moderation must be performed using the Supabase dashboard/service-role protected tooling. Do not publish tracks until ownership and copyright are checked. Audio bucket limit: 15 MB; cover limit: 5 MB. Duration is constrained to 15 minutes by the song table.
+- `OPENAI_API_KEY` is optional. Without it, the helper stores a manual draft. Never put the key in the Android app.
+- `OPENAI_MODEL` is optional.
+- `AC_RADIO_ADMIN_USER_IDS` is a comma-separated allowlist of Supabase Auth user UUIDs allowed to view pending songs/reports and approve, reject, remove or ban an artist.
+- The deployed function needs the Supabase service-role secret in its Edge Function environment. Never expose it to the mobile app.
+- The AI helper uses only facts from the user's text; prices, phone numbers, hours and location are not invented.
 
-## Radio advertising
-Boost price labels are product placeholders only: R5 / 1 day, R10 / 3 days, R50 / 30 days. No checkout or automatic activation is implemented. An administrator must activate ads manually.
+## AC Radio review rules
 
-## Known integration gaps
-The server schema and AI endpoint are foundations, not a completed end-user radio upload/moderation experience. ACRCloud-compatible fingerprint integration is not enabled until `ACRCLOUD_ACCESS_KEY`, `ACRCLOUD_ACCESS_SECRET`, and a server-side fingerprint endpoint are configured. No mobile client key is permitted.
+Artists select an MP3 and cover, provide title, genre, language, town and explicitly confirm the permission statement. MP3 uploads are capped at 15 MB and duplicate SHA-256 file hashes are rejected by the database unique constraint. Songs are inserted as `pending` and are never automatically published. Admin approval is manual. No ACRCloud adapter is active; do not configure fingerprint credentials and assume checks are running. Until a provider adapter is implemented and tested, admins must independently check rights and ownership before approval.
+
+## Camera
+
+Offline Clean AI, Golden and Kasi Pop preview overlays can be exported to Photos. Poster title/date/place are typed by the user. Business Pro background removal remains Coming soon until a server-side image provider is integrated; no image provider key is embedded in the app.
+
+## Known limits in this release
+
+- Voice messages and Status text/photo/video/voice can be queued offline and retried when online. Business listing photos themselves are not queued; save a manual business draft and add the photo when connected.
+- Status and voice queue entries use persistent local file URIs; keep the app installed until sync completes.
+- AC Radio ads and boost pricing are not activated; `radio_ads` is a schema foundation only. No payment is collected.
+- MP3 metadata parsing and acoustic fingerprint matching are not implemented. Duplicate file hash and manual admin review are active safeguards.
+- Physical-device testing, airplane-mode kill/reopen testing, and a real Supabase deployment are still required.

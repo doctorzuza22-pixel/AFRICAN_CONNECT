@@ -67,6 +67,14 @@
           "imageWidth": 180,
           "resizeMode": "contain"
         }
+      ],
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Allow African Connect to save your exported camera previews and posters to Photos.",
+          "savePhotosPermission": "Allow African Connect to save exported camera previews and posters to Photos.",
+          "isAccessMediaLocationEnabled": false
+        }
       ]
     ],
     "icon": "./assets/ac-official-icon.png",

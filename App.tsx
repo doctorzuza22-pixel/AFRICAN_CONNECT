@@ -19,7 +19,6 @@ import ACRadio from './src/components/ACRadio';
 import AIBusinessHelper from './src/components/AIBusinessHelper';
 import AICameraV2 from './src/components/AICameraV2';
 import {cacheRead,cacheWrite,enqueueMessage,flushMessageQueue} from './src/offline/queue';
-import {cacheRead,cacheWrite,enqueueMessage,flushMessageQueue} from './src/offline/queue';
 
 async function recordStartupDiagnostic(event:string,details:any={}){try{const key='@african_connect/startup_diagnostics';const raw=await AsyncStorage.getItem(key);let entries:any[]=[];try{entries=raw?JSON.parse(raw):[]}catch{}entries.push({at:new Date().toISOString(),event,details});await AsyncStorage.setItem(key,JSON.stringify(entries.slice(-40)));}catch{}}
 function errorDetails(error:any){return {name:String(error?.name||'Error'),message:String(error?.message||error||'Unknown error'),stack:typeof error?.stack==='string'?error.stack.slice(0,12000):undefined};}

@@ -72,3 +72,8 @@ create policy "Artists upload own radio audio" on storage.objects for insert to 
 create policy "Artists read own radio audio" on storage.objects for select to authenticated using(bucket_id='radio-audio' and (storage.foldername(name))[1]=auth.uid()::text);
 create policy "Public reads radio covers" on storage.objects for select to public using(bucket_id='radio-covers');
 create policy "Artists upload own radio covers" on storage.objects for insert to authenticated with check(bucket_id='radio-covers' and (storage.foldername(name))[1]=auth.uid()::text);
+
+-- Allow authenticated listeners to create signed URLs only for approved tracks.
+drop policy if exists "Listeners read approved radio audio" on storage.objects;
+create policy "Listeners read approved radio audio" on storage.objects for select to authenticated
+using(bucket_id='radio-audio' and exists(select 1 from public.songs s where s.audio_path=name and s.moderation_status='approved'));

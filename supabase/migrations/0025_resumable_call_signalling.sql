@@ -29,10 +29,10 @@ security invoker
 set search_path = ''
 as $$
 begin
-  if new.offer is distinct from old.offer and auth.uid() <> old.caller_id then
+  if new.offer is distinct from old.offer and auth.uid() is distinct from old.caller_id then
     raise exception 'Only the caller can update the call offer';
   end if;
-  if new.answer is distinct from old.answer and auth.uid() <> old.receiver_id then
+  if new.answer is distinct from old.answer and auth.uid() is distinct from old.receiver_id then
     raise exception 'Only the receiver can update the call answer';
   end if;
   return new;

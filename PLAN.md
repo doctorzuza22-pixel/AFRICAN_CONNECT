@@ -402,3 +402,18 @@ The connected database has migrations 0001–0019 already applied, and migration
 - AC Radio ad insertion/boost activation and payment are not implemented; no real payments.
 - No airplane-mode kill/reopen or physical-device test has been run. Validate migration, function secrets and admin allowlist in the user's Supabase project before testing server-dependent flows.
 - APK must pass the final GitHub Actions run and be verified as an uploaded artifact before release is called testable.
+
+
+## Phase 0.7.3 — Chat File Sender
+
+- Add a plus attachment action to the existing chat composer without replacing emoji, text send, or voice recording controls.
+- Support one selected file at a time from Android's document picker: images, videos, audio/music (including MP3), PDF, Word, Excel, ZIP and other file types.
+- Enforce a 25 MiB (26,214,400-byte) client-side limit and the same private Supabase Storage bucket limit. Reject oversized files with a clear message before upload when the picker provides a size, and verify the actual byte length before upload.
+- Store files in the private `chat-files` bucket under `conversation_id/user_id/unique-id-filename`. Conversation members may read; only the authenticated sender may upload or delete in their own folder.
+- Add message metadata columns for storage path, original file name, byte size and MIME type. File messages are a distinct message type; existing text and voice payload checks remain valid.
+- Explicitly grant authenticated users schema usage and EXECUTE on the existing conversation-membership helper functions before creating Storage policies, and grant the Storage object privileges required by the policies. Keep RLS enabled.
+- Render image previews that open the full image, inline video playback, audio playback with filename, and tappable document/file cards with file size.
+- Correct chat timestamps to a strict zero-padded local 24-hour `HH:MM` formatter (for example `17:32`).
+- Preserve the current Expo/Supabase stack, dark theme, teal accent, package ID and bottom navigation. Do not regress text chat or voice notes.
+- Acceptance checks: typecheck/build; 24.9 MB allowed; 25 MB allowed; >25 MB rejected; image/video/audio/PDF/DOCX/XLSX/ZIP/unknown file upload and retrieval; non-member read denied; sender upload allowed; other user's upload path denied; text send and voice-note regression; timestamp displays `17:32`.
+- Apply `supabase/migrations/0026_chat_file_attachments.sql` to the connected Supabase project before using the file sender. Physical-device playback/opening and upload checks remain required after APK installation.

@@ -26,6 +26,22 @@ serve(async req=>{
   const err=se||me||sre||mre||de||mce;if(err)return json({error:err.message},500);
   return json({ok:true,songs:songs||[],mixes:mixes||[],song_reports:songReports||[],reports:mixReports||[],dj_count:djCount||0,mix_count:mixCount||0});
  }
+ if(action==='preview'){
+  let bucket='',path='';
+  if(song_id){
+   const {data:item,error}=await admin.from('songs').select('audio_path,moderation_status').eq('id',song_id).maybeSingle();
+   if(error||!item)return json({error:error?.message||'Song not found'},404);
+   if(item.moderation_status!=='pending')return json({error:'Only pending songs can be previewed here'},403);
+   bucket='radio-audio';path=item.audio_path;
+  }else if(mix_id){
+   const {data:item,error}=await admin.from('dj_mixes').select('audio_path,moderation_status').eq('id',mix_id).maybeSingle();
+   if(error||!item)return json({error:error?.message||'DJ mix not found'},404);
+   if(item.moderation_status!=='pending')return json({error:'Only pending mixes can be previewed here'},403);
+   bucket='dj-mix-audio';path=item.audio_path;
+  }else return json({error:'Song or mix ID is required'},400);
+  const {data,error}=await admin.storage.from(bucket).createSignedUrl(path,300);
+  return error?json({error:error.message},500):json({ok:true,signedUrl:data.signedUrl});
+ }
  if(action==='ban_artist'){
   if(!artist_id)return json({error:'Artist ID is required'},400);
   const {error:e}=await admin.from('artist_profiles').update({status:'banned'}).eq('id',artist_id);
@@ -34,7 +50,9 @@ serve(async req=>{
  }
  if(action==='ban_dj'){
   if(!dj_id)return json({error:'DJ ID is required'},400);
-  const {error:e}=await admin.from('dj_profiles').update({status:'banned',last_warning:rejection_reason||'DJ account banned by administrator',warning_count:1}).eq('id',dj_id);
+  const {data:current,error:readError}=await admin.from('dj_profiles').select('warning_count').eq('id',dj_id).maybeSingle();
+  if(readError||!current)return json({error:readError?.message||'DJ not found'},404);
+  const {error:e}=await admin.from('dj_profiles').update({status:'banned',last_warning:rejection_reason||'DJ account banned by administrator',warning_count:(current.warning_count||0)+1}).eq('id',dj_id);
   await admin.from('dj_mixes').update({moderation_status:'removed',reviewed_at:new Date().toISOString(),reviewed_by:user.id}).eq('dj_id',dj_id);
   return e?json({error:e.message},500):json({ok:true});
  }
@@ -60,6 +78,7 @@ serve(async req=>{
   if(!song_id)return json({error:'Song or mix ID is required'},400);
   const {data:song,error}=await admin.from('songs').select('id,artist_id,permission_granted').eq('id',song_id).maybeSingle();
   if(error||!song)return json({error:'Song not found'},404);
+  if(action==='reject'&&!String(rejection_reason||'').trim())return json({error:'A rejection reason is required'},400);
   if(action==='approve'){
    if(!song.permission_granted)return json({error:'Artist rights confirmation is required'},400);
    const {error:e}=await admin.from('songs').update({moderation_status:'approved',fingerprint_status:'manual_review',reviewed_at:new Date().toISOString(),reviewed_by:user.id}).eq('id',song_id);

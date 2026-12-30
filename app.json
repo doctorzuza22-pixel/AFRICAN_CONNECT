@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "African Connect",
+    "name": "AbaGram",
     "slug": "african-connect",
-    "version": "0.7.3",
+    "version": "0.7.4",
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "scheme": "africanconnect",
@@ -10,18 +10,18 @@
       "supportsTablet": true,
       "bundleIdentifier": "com.africanconnect.app",
       "infoPlist": {
-        "NSCameraUsageDescription": "African Connect uses your camera to capture photos and short videos for Status updates and during one-to-one video calls.",
-        "NSMicrophoneUsageDescription": "African Connect uses your microphone for voice calls, video calls and voice Status updates."
+        "NSCameraUsageDescription": "AbaGram uses your camera to capture photos and short videos for Status updates and during one-to-one video calls.",
+        "NSMicrophoneUsageDescription": "AbaGram uses your microphone for voice calls, video calls and voice Status updates."
       }
     },
     "android": {
       "package": "com.africanconnect.app",
-      "versionCode": 16,
+      "versionCode": 17,
       "edgeToEdgeEnabled": false,
       "navigationBarColor": "#000000",
       "navigationBarDividerColor": "#000000",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/ac-adaptive-foreground.png",
+        "foregroundImage": "./assets/abagram-logo-dark.jpg",
         "backgroundColor": "#000000"
       },
       "permissions": [
@@ -32,20 +32,20 @@
     },
     "web": {
       "bundler": "metro",
-      "favicon": "./assets/ac-favicon.png"
+      "favicon": "./assets/abagram-logo-dark.jpg"
     },
     "plugins": [
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow African Connect to access photos and videos you choose to share in Status updates, profile photos and chat wallpapers.",
-          "cameraPermission": "Allow African Connect to use your camera to capture photos and videos for Status updates."
+          "photosPermission": "Allow AbaGram to access photos and videos you choose to share in Status updates, profile photos and chat wallpapers.",
+          "cameraPermission": "Allow AbaGram to use your camera to capture photos and videos for Status updates."
         }
       ],
       [
         "expo-audio",
         {
-          "microphonePermission": "Allow African Connect to use your microphone for voice calls and voice notes.",
+          "microphonePermission": "Allow AbaGram to use your microphone for voice calls and voice notes.",
           "enableBackgroundRecording": false,
           "enableBackgroundPlayback": false
         }
@@ -54,8 +54,8 @@
       [
         "expo-notifications",
         {
-          "icon": "./assets/ac-official-icon.png",
-          "color": "#087F78",
+          "icon": "./assets/abagram-logo-dark.jpg",
+          "color": "#E87516",
           "defaultChannel": "messages"
         }
       ],
@@ -63,7 +63,7 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#000000",
-          "image": "./assets/ac-logo.png",
+          "image": "./assets/abagram-logo-dark.jpg",
           "imageWidth": 180,
           "resizeMode": "contain"
         }
@@ -71,15 +71,15 @@
       [
         "expo-media-library",
         {
-          "photosPermission": "Allow African Connect to save your exported camera previews and posters to Photos.",
-          "savePhotosPermission": "Allow African Connect to save exported camera previews and posters to Photos.",
+          "photosPermission": "Allow AbaGram to save your exported camera previews and posters to Photos.",
+          "savePhotosPermission": "Allow AbaGram to save exported camera previews and posters to Photos.",
           "isAccessMediaLocationEnabled": false
         }
       ]
     ],
-    "icon": "./assets/ac-official-icon.png",
+    "icon": "./assets/abagram-logo-dark.jpg",
     "splash": {
-      "image": "./assets/ac-logo.png",
+      "image": "./assets/abagram-logo-dark.jpg",
       "resizeMode": "contain",
       "backgroundColor": "#000000"
     }

@@ -54,7 +54,6 @@
       [
         "expo-notifications",
         {
-          "icon": "./assets/abagram-logo-dark.jpg",
           "color": "#E87516",
           "defaultChannel": "messages"
         }

@@ -1,4 +1,4 @@
-# African Connect — Phase 5 Launch Checklist
+# AbaGram — Phase 5 Launch Checklist
 
 Version 0.6.2 · Android versionCode 12 · Package com.africanconnect.app
 
@@ -33,7 +33,7 @@ Launch polish only. No payments, no group calls and no new social features.
 
 ## Google Play
 - Confirm legal operator identity, support email and public Privacy Policy / Terms URLs. In-app legal screens are drafts pending legal review.
-- Confirm app name African Connect, permanent package `com.africanconnect.app`, icon, splash, version 0.6.2 and versionCode 12 before listing creation.
+- Confirm app name AbaGram, permanent package `com.africanconnect.app`, icon, splash, version 0.6.2 and versionCode 12 before listing creation.
 - Create Play Console listing; complete store description, category, contact details, target audience and content rating.
 - Enable Play App Signing and create/secure an upload key. AAB from GitHub is only a build artifact; signing must be verified before upload.
 - Data safety must truthfully disclose: account information (email, user ID, profile); user-generated content (messages, voice notes, profile/business/community content); app activity (message/call metadata); device identifiers (push token); diagnostics only if configured. Confirm encryption in transit, sharing, deletion and optionality from actual deployed configuration. Do not claim end-to-end encryption.

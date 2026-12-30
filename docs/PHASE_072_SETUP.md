@@ -52,10 +52,10 @@ Offline Clean AI, Golden and Kasi Pop preview overlays can be exported to Photos
 
 ## AbaGram 0.7.4 review additions
 
-- The existing ACRadio screen is extended with DJ profiles, DJ mix uploads, DJ follows, mix likes/reports, playlist contents and recent DJ mix history.
+- The existing AbaGram Music screen is extended with DJ profiles, DJ mix uploads, DJ follows, mix likes/reports, playlist contents and recent DJ mix history.
 - DJ mixes are MP3-only, maximum 50 MiB and maximum 7,200 seconds. They remain pending until an allowlisted administrator approves them. Audio is private and streamed using short-lived signed URLs; no download feature is exposed.
 - The admin function includes a server-side preview action for pending audio. Deploy `music-moderation` only after review and configure `ABAGRAM_MUSIC_ADMIN_USER_IDS` with the intended Supabase Auth UUIDs. Do not put the service-role key in the app.
-- Migration `0029_abagram_music_genre_coverage.sql` expands song and DJ mix genres to Amapiano, Gospel, Afrobeat, Deep/Soulful House, Hip Hop, Maskandi, R&B, Old School, Traditional, House, Gqom and Afro House. It is staged only and has not been applied to the connected production project.
+- Migration `0029_abagram_music_genre_coverage.sql` expands song and DJ mix genres to Amapiano, Gospel, Afrobeat, Deep/Soulful House, Hip Hop, Maskandi, R&B, Old School, Traditional, House, Gqom and Afro House. It is applied to the connected Supabase project. Migration 0030 for DJ dashboard aggregates is also applied.
 - The app review branch is `abagram-upgrade-review`. The new Android application ID remains `com.africanconnect.app`.
 
 - Optional DJ owner dashboard totals use `get_my_dj_dashboard()` from migration `0030_dj_owner_dashboard_stats.sql`; the app keeps Music browse/upload available if this optional stats migration has not yet been applied.

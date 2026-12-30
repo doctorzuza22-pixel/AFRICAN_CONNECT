@@ -58,8 +58,7 @@ create table if not exists public.dj_follows (
   dj_id uuid not null references public.dj_profiles(id) on delete cascade,
   user_id uuid not null references auth.users(id) on delete cascade,
   created_at timestamptz not null default now(),
-  primary key (dj_id,user_id),
-  check (user_id <> (select user_id from public.dj_profiles where id=dj_id))
+  primary key (dj_id,user_id)
 );
 
 create table if not exists public.dj_mix_reports (
@@ -85,7 +84,7 @@ create table if not exists public.music_playlist_items (
   song_id uuid references public.songs(id) on delete cascade,
   mix_id uuid references public.dj_mixes(id) on delete cascade,
   added_at timestamptz not null default now(),
-  check ((song_id is not null)::integer + (mix_id is not null)::integer = 1),
+  check ((song_id is not null) <> (mix_id is not null)),
   unique (playlist_id,song_id),
   unique (playlist_id,mix_id)
 );
@@ -155,7 +154,7 @@ with check (user_id=auth.uid() and exists(select 1 from public.dj_mixes m where 
 drop policy if exists "Users manage own DJ follows" on public.dj_follows;
 create policy "Users manage own DJ follows" on public.dj_follows
 for all to authenticated using (user_id=auth.uid())
-with check (user_id=auth.uid() and exists(select 1 from public.dj_profiles d where d.id=dj_id and d.status='approved'));
+with check (user_id=auth.uid() and exists(select 1 from public.dj_profiles d where d.id=dj_id and d.status='approved' and d.user_id<>auth.uid()));
 
 drop policy if exists "Users report DJ mixes" on public.dj_mix_reports;
 create policy "Users report DJ mixes" on public.dj_mix_reports

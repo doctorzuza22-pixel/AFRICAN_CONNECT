@@ -1,4 +1,4 @@
-# African Connect product roadmap
+# AbaGram product roadmap
 
 ## Release 0 — Cross-platform foundation
 - Expo / React Native / TypeScript shared app

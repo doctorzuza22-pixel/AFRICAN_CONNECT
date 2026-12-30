@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
       to: row.expo_push_token,
       sound: "default",
       title: call.call_type === "video" ? "Incoming video call" : "Incoming voice call",
-      body: "African Connect · Tap to answer",
+      body: "AbaGram · Tap to answer",
       data: { kind: "call", callId: call.id },
       channelId: "calls",
       priority: "high",

@@ -1,7 +1,7 @@
 # AbaGram — Master Plan
 
 **Status:** Official product scope and phased delivery plan  
-**Product:** AbaGram (AC)
+**Product:** AbaGram
 
 ## Vision
 
@@ -387,13 +387,13 @@ The connected database has migrations 0001–0019 already applied, and migration
 - AI Business Helper has a server-side Supabase Edge Function and editable business fields for name, area, WhatsApp, category, description, services, prices, hours, tags and Status caption. Publish uses the existing business-listing RPC and then writes the extra fields under owner RLS. Missing key/offline/provider failure saves a manual draft; no unsupported facts or prices are invented.
 - AI Camera V2 supports local Clean AI, Golden and Kasi Pop preview overlays, intensity, before/after, export to Photos and typed poster title/date/place. Business Pro background removal is explicitly Coming soon.
 - AbaGram Music artist upload supports MP3 and cover selection, artist/song details, permission checkbox, 15 MB upload limit, SHA-256 duplicate hash and pending moderation. Listener playback is restricted to approved songs.
-- Radio admin UI calls a server-side allowlisted moderation function to list pending songs/reports and approve/reject/remove songs or ban an artist. No client-side service-role access.
+- Music admin UI calls a server-side allowlisted moderation function to list pending songs/reports and approve/reject/remove songs or ban an artist. No client-side service-role access.
 
 ### Supabase migration and deployment
 - Apply `supabase/migrations/0023_phase_072_offline_radio_ai.sql` after 0022.
-- Deploy `ai-business-helper` and `radio-moderation`.
+- Deploy `ai-business-helper` and `music-moderation`.
 - Optional AI env vars: `OPENAI_API_KEY`, `OPENAI_MODEL`.
-- Required radio admin allowlist: `AC_RADIO_ADMIN_USER_IDS` (comma-separated Supabase Auth UUIDs). Edge Function service-role key must be set server-side only.
+- Required radio admin allowlist: `ABAGRAM_MUSIC_ADMIN_USER_IDS` (comma-separated Supabase Auth UUIDs). Edge Function service-role key must be set server-side only.
 - No fingerprint adapter is active. Keep manual review; do not claim ACRCloud checks. See `docs/PHASE_072_SETUP.md`.
 
 ### Remaining release limitations
@@ -423,7 +423,7 @@ The connected database has migrations 0001–0019 already applied, and migration
 
 - Rename visible product/app branding to AbaGram while retaining the existing Android application ID `com.africanconnect.app`, Expo slug and deep-link scheme for upgrade continuity.
 - Use the founder-supplied dark and light AbaGram logo artwork unchanged for app branding, splash and icon references.
-- Extend the existing ACRadio component; retain artist song uploads, approval moderation, stream-only playback and existing social features.
+- Extend the existing AbaGram Music component; retain artist song uploads, approval moderation, stream-only playback and existing social features.
 - Add DJ profile and mix submission, rights acknowledgements, pending moderation, DJ follows, listener likes, playlists, mix reporting and admin review.
 - Keep all app-side changes on `abagram-upgrade-review` until founder review. Do not merge or publish this branch before approval.
 - Release checks: login, upload song, upload mix, admin approval/rejection, stream song/mix, like, playlist, Library, and regression checks for chats, communities, Discover and five-tab navigation.
@@ -434,7 +434,7 @@ The connected database has migrations 0001–0019 already applied, and migration
 
 - Visible product branding is AbaGram. Preserve the existing Android application ID `com.africanconnect.app`, Expo slug and deep-link scheme so this remains an update to the existing app.
 - Use the founder-supplied dark and light AbaGram logo files unchanged for branding, login, splash, app icon and favicon.
-- Extend the existing ACRadio component; do not replace the app or remove social features.
+- Extend the existing AbaGram Music component; do not replace the app or remove social features.
 - Retain artist song uploads, pending approval, stream-only playback, DJ profiles, DJ mix uploads up to two hours/50 MB, DJ mix pending approval, likes, follows, reports, playlists and admin moderation.
 - Add admin-only signed URL previews for pending songs and mixes; separate DJ warning from DJ ban actions.
 - Add recently played DJ mixes and playlist item contents to Library; add direct seek/previous track controls to the mini-player.

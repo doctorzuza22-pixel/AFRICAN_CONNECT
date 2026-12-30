@@ -1,4 +1,4 @@
-# African Connect 0.7.2 setup
+# AbaGram 0.7.2 setup
 
 ## Apply migration 0023
 
@@ -12,7 +12,7 @@ The migration adds:
 - `messages.client_message_id` and a unique partial index for duplicate-safe queued delivery.
 - Business listing fields `services`, `price_list`, `tags`, `status_caption`, plus `verification_tier` defaulting to `Informal`.
 - Owner-only `business_drafts`.
-- AC Radio `artist_profiles`, `songs`, `radio_plays`, `radio_likes`, `radio_reports`, `radio_ads`, RLS and Storage buckets/policies.
+- AbaGram Music `artist_profiles`, `songs`, `radio_plays`, `radio_likes`, `radio_reports`, `radio_ads`, RLS and Storage buckets/policies.
 - Private `radio-audio` bucket (15 MB MP3 limit) and public `radio-covers` bucket (5 MB image limit).
 
 Do not run migration 0023 before 0022.
@@ -33,7 +33,7 @@ supabase secrets set AC_RADIO_ADMIN_USER_IDS=UUID1,UUID2
 - The deployed function needs the Supabase service-role secret in its Edge Function environment. Never expose it to the mobile app.
 - The AI helper uses only facts from the user's text; prices, phone numbers, hours and location are not invented.
 
-## AC Radio review rules
+## AbaGram Music review rules
 
 Artists select an MP3 and cover, provide title, genre, language, town and explicitly confirm the permission statement. MP3 uploads are capped at 15 MB and duplicate SHA-256 file hashes are rejected by the database unique constraint. Songs are inserted as `pending` and are never automatically published. Admin approval is manual. No ACRCloud adapter is active; do not configure fingerprint credentials and assume checks are running. Until a provider adapter is implemented and tested, admins must independently check rights and ownership before approval.
 
@@ -45,6 +45,15 @@ Offline Clean AI, Golden and Kasi Pop preview overlays can be exported to Photos
 
 - Voice messages and Status text/photo/video/voice can be queued offline and retried when online. Business listing photos themselves are not queued; save a manual business draft and add the photo when connected.
 - Status and voice queue entries use persistent local file URIs; keep the app installed until sync completes.
-- AC Radio ads and boost pricing are not activated; `radio_ads` is a schema foundation only. No payment is collected.
+- AbaGram Music ads and boost pricing are not activated; `radio_ads` is a schema foundation only. No payment is collected.
 - MP3 metadata parsing and acoustic fingerprint matching are not implemented. Duplicate file hash and manual admin review are active safeguards.
 - Physical-device testing, airplane-mode kill/reopen testing, and a real Supabase deployment are still required.
+
+
+## AbaGram 0.7.4 review additions
+
+- The existing ACRadio screen is extended with DJ profiles, DJ mix uploads, DJ follows, mix likes/reports, playlist contents and recent DJ mix history.
+- DJ mixes are MP3-only, maximum 50 MiB and maximum 7,200 seconds. They remain pending until an allowlisted administrator approves them. Audio is private and streamed using short-lived signed URLs; no download feature is exposed.
+- The admin function includes a server-side preview action for pending audio. Deploy `radio-moderation` only after review and configure `AC_RADIO_ADMIN_USER_IDS` with the intended Supabase Auth UUIDs. Do not put the service-role key in the app.
+- Migration `0029_abagram_music_genre_coverage.sql` expands song and DJ mix genres to Amapiano, Gospel, Afrobeat, Deep/Soulful House, Hip Hop, Maskandi, R&B, Old School, Traditional, House, Gqom and Afro House. It is staged only and has not been applied to the connected production project.
+- The app review branch is `abagram-upgrade-review`. The new Android application ID remains `com.africanconnect.app`.

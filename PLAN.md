@@ -417,3 +417,14 @@ The connected database has migrations 0001–0019 already applied, and migration
 - Preserve the current Expo/Supabase stack, dark theme, teal accent, package ID and bottom navigation. Do not regress text chat or voice notes.
 - Acceptance checks: typecheck/build; 24.9 MB allowed; 25 MB allowed; >25 MB rejected; image/video/audio/PDF/DOCX/XLSX/ZIP/unknown file upload and retrieval; non-member read denied; sender upload allowed; other user's upload path denied; text send and voice-note regression; timestamp displays `17:32`.
 - `phase_073_chat_file_attachments` migration applied successfully to the connected Supabase project; the four file metadata columns are verified. Create `chat-files` and its SELECT/INSERT/DELETE policies through the Dashboard before using file uploads. Physical-device playback/opening and upload checks remain required after APK installation.
+
+
+## AbaGram identity and Music/DJ Mixes review (0.7.4)
+
+- Rename visible product/app branding to AbaGram while retaining the existing Android application ID `com.africanconnect.app`, Expo slug and deep-link scheme for upgrade continuity.
+- Use the founder-supplied dark and light AbaGram logo artwork unchanged for app branding, splash and icon references.
+- Extend the existing ACRadio component; retain artist song uploads, approval moderation, stream-only playback and existing social features.
+- Add DJ profile and mix submission, rights acknowledgements, pending moderation, DJ follows, listener likes, playlists, mix reporting and admin review.
+- Keep all app-side changes on `abagram-upgrade-review` until founder review. Do not merge or publish this branch before approval.
+- Release checks: login, upload song, upload mix, admin approval/rejection, stream song/mix, like, playlist, Library, and regression checks for chats, communities, Discover and five-tab navigation.
+- Music schema migrations 0023, 0027 and 0028 are already applied in the connected Supabase project. Further schema adjustments must be reviewed before applying to production.

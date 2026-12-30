@@ -21,15 +21,15 @@ Do not run migration 0023 before 0022.
 
 ```sh
 supabase functions deploy ai-business-helper
-supabase functions deploy radio-moderation
+supabase functions deploy music-moderation
 supabase secrets set OPENAI_API_KEY=YOUR_SERVER_SIDE_KEY
 supabase secrets set OPENAI_MODEL=gpt-4o-mini
-supabase secrets set AC_RADIO_ADMIN_USER_IDS=UUID1,UUID2
+supabase secrets set ABAGRAM_MUSIC_ADMIN_USER_IDS=UUID1,UUID2
 ```
 
 - `OPENAI_API_KEY` is optional. Without it, the helper stores a manual draft. Never put the key in the Android app.
 - `OPENAI_MODEL` is optional.
-- `AC_RADIO_ADMIN_USER_IDS` is a comma-separated allowlist of Supabase Auth user UUIDs allowed to view pending songs/reports and approve, reject, remove or ban an artist.
+- `ABAGRAM_MUSIC_ADMIN_USER_IDS` is a comma-separated allowlist of Supabase Auth user UUIDs allowed to view pending songs/reports and approve, reject, remove or ban an artist.
 - The deployed function needs the Supabase service-role secret in its Edge Function environment. Never expose it to the mobile app.
 - The AI helper uses only facts from the user's text; prices, phone numbers, hours and location are not invented.
 
@@ -54,7 +54,7 @@ Offline Clean AI, Golden and Kasi Pop preview overlays can be exported to Photos
 
 - The existing ACRadio screen is extended with DJ profiles, DJ mix uploads, DJ follows, mix likes/reports, playlist contents and recent DJ mix history.
 - DJ mixes are MP3-only, maximum 50 MiB and maximum 7,200 seconds. They remain pending until an allowlisted administrator approves them. Audio is private and streamed using short-lived signed URLs; no download feature is exposed.
-- The admin function includes a server-side preview action for pending audio. Deploy `radio-moderation` only after review and configure `AC_RADIO_ADMIN_USER_IDS` with the intended Supabase Auth UUIDs. Do not put the service-role key in the app.
+- The admin function includes a server-side preview action for pending audio. Deploy `music-moderation` only after review and configure `ABAGRAM_MUSIC_ADMIN_USER_IDS` with the intended Supabase Auth UUIDs. Do not put the service-role key in the app.
 - Migration `0029_abagram_music_genre_coverage.sql` expands song and DJ mix genres to Amapiano, Gospel, Afrobeat, Deep/Soulful House, Hip Hop, Maskandi, R&B, Old School, Traditional, House, Gqom and Afro House. It is staged only and has not been applied to the connected production project.
 - The app review branch is `abagram-upgrade-review`. The new Android application ID remains `com.africanconnect.app`.
 

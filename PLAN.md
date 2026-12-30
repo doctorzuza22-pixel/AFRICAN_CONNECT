@@ -1,7 +1,7 @@
-# African Connect — Master Plan
+# AbaGram — Master Plan
 
 **Status:** Official product scope and phased delivery plan  
-**Product:** African Connect (AC)
+**Product:** AbaGram (AC)
 
 ## Vision
 
@@ -9,7 +9,7 @@ Africa-first communication, community and business platform. Messaging at the ce
 
 ## Official logo
 
-Use the one official AC logo supplied by the founder everywhere:
+Use the one official AbaGram logo supplied by the founder everywhere:
 - App icon
 - Splash screen
 - Login screen
@@ -154,7 +154,7 @@ Listings and discovery first:
   - Preview before applying; remove/reset options
   - Persist choices per user; private storage for uploaded wallpaper images
 - Fix Chats screen branding and text issues:
-  - Use the exact founder-supplied AC logo asset, without redesign or placeholder
+  - Use the exact founder-supplied AbaGram logo asset, without redesign or placeholder
   - Show the full “Stay close to your people” subtitle
   - Improve search placeholder contrast
 - Preserve the five existing bottom-navigation destinations and their order. Do not add tabs.
@@ -202,14 +202,14 @@ Do not build these later-only items during the current phases.
 
 ---
 
-This file is the master scope baseline for African Connect. Do not add features that are not listed here without the founder explicitly approving a change to this plan.
+This file is the master scope baseline for AbaGram. Do not add features that are not listed here without the founder explicitly approving a change to this plan.
 
 
 ## Phase 2.5 — Design and accessibility polish (version 0.2.7)
 
 ### Fixed black header and theme accent
 - Use a permanent pure-black (#000000) top header on authentication, main, chat and secondary screens in both Light and Dark modes.
-- Centre and enlarge the existing official AC logo in the main app header; retain the exact founder-supplied asset without redrawing or recolouring it.
+- Centre and enlarge the existing official AbaGram logo in the main app header; retain the exact founder-supplied asset without redrawing or recolouring it.
 - Add a full-width 3–4px accent line directly beneath the header. The line follows the selected Default, Pink, Blue, Purple, Green or Gold theme.
 - Keep Android status-bar time, battery and system icons light/white against the black header.
 - Apply the selected theme colour to search borders, buttons, active navigation, message bubbles, delivery/read ticks and links.
@@ -234,7 +234,7 @@ This file is the master scope baseline for African Connect. Do not add features 
 
 ## Phase 3A — Communities only (version 0.3.0)
 
-**Scope lock:** implement Communities only. Do not implement Discover or Calls functionality. Preserve the five bottom navigation destinations in this exact order: Chats, Calls, Communities, Discover, Profile. Keep the black header, selected-theme accent line, existing official AC logo asset, dark/light mode and global text-size accessibility.
+**Scope lock:** implement Communities only. Do not implement Discover or Calls functionality. Preserve the five bottom navigation destinations in this exact order: Chats, Calls, Communities, Discover, Profile. Keep the black header, selected-theme accent line, existing official AbaGram logo asset, dark/light mode and global text-size accessibility.
 
 ### Community discovery and creation
 - Communities screen: My Communities, Discover Communities and search.
@@ -267,7 +267,7 @@ This file is the master scope baseline for African Connect. Do not add features 
 
 ## Phase 3B — Discover business directory only (version 0.3.1)
 
-**Scope lock:** implement the Discover business directory only. Do not implement Calls, voice calls, video calls or call history. Preserve the five bottom navigation destinations and their exact order: Chats, Calls, Communities, Discover, Profile. Keep the black header, selected-theme accent line, official AC logo asset, dark/light mode and text-size accessibility.
+**Scope lock:** implement the Discover business directory only. Do not implement Calls, voice calls, video calls or call history. Preserve the five bottom navigation destinations and their exact order: Chats, Calls, Communities, Discover, Profile. Keep the black header, selected-theme accent line, official AbaGram logo asset, dark/light mode and text-size accessibility.
 
 ### Discover directory
 - Search by business name, profession/service, town and province; multi-word searches match across fields.
@@ -333,14 +333,14 @@ This file is the master scope baseline for African Connect. Do not add features 
 - Group calls are deferred. Background call push, TURN relay and two-device network validation remain launch-readiness tasks.
 
 
-## Phase 5 — Launch polish and official African Connect identity (version 0.6.1)
+## Phase 5 — Launch polish and official AbaGram identity (version 0.6.1)
 
 **Scope lock:** launch readiness only. No payments, no group calls and no new social features.
 
 - Expo push-token registration, user-owned `push_tokens` rows protected by RLS, webhook-driven push sender for new messages and incoming one-to-one voice/video calls, and notification tap routing. Supabase migrations: `0017_phase_5_launch_readiness`, `0018_enforce_user_blocks_for_messages_and_calls`, `0019_block_enforcement_call_policy`.
 - Owner must link the EAS project, configure Firebase FCM v1 credentials and create Supabase Database Webhooks; see `LAUNCH.md`.
 - TURN credentials are issued by an authenticated Edge Function from server-side secrets. STUN remains the fallback when TURN is not configured.
-- Official app identity: African Connect display name, slug `african-connect`, deep-link scheme `africanconnect`; Android package and iOS bundle identifier `com.africanconnect.app`; app version 0.6.1 and Android versionCode 10. Preserve the supplied official logo/icon artwork unchanged; keep the black header and selected-theme accent line.
+- Official app identity: AbaGram display name, slug `african-connect`, deep-link scheme `africanconnect`; Android package and iOS bundle identifier `com.africanconnect.app`; app version 0.6.1 and Android versionCode 10. Preserve the supplied official logo/icon artwork unchanged; keep the black header and selected-theme accent line.
 - In-app Privacy Policy and Terms draft screens with POPIA principles; report/block actions; authenticated account-deletion endpoint.
 - GitHub Actions produces APK and AAB artifacts. AAB signing / Play App Signing must be verified by the owner before Play upload.
 - `LAUNCH.md` contains owner setup, Play Store checklist, screenshot list, Data safety guidance and real-device test plan.
@@ -361,7 +361,7 @@ This file is the master scope baseline for African Connect. Do not add features 
 
 **In progress — do not begin Phase 7 until the founder tests this build and explicitly says continue.**
 
-- Preserve app name African Connect, slug, scheme, package/bundle ID `com.africanconnect.app`, auth, one-to-one and group chat, voice notes, communities, Discover, one-to-one voice/video calls, themes and five-tab navigation.
+- Preserve app name AbaGram, slug, scheme, package/bundle ID `com.africanconnect.app`, auth, one-to-one and group chat, voice notes, communities, Discover, one-to-one voice/video calls, themes and five-tab navigation.
 - Chats receives a Status strip with My Status first and other people's updates; unseen and viewed ring states; status create flow for text, photo, video (60-second limit) and voice (60-second limit).
 - Status media is uploaded to the private `status-media` bucket. Status tables and storage objects use RLS. Status privacy defaults to My chats only; hidden-user exclusions, mute records, reactions, views, sharing records and 24-hour expiry are included.
 - Status reply creates a direct chat message with quoted Status text and source reference.
@@ -378,15 +378,15 @@ The connected database has migrations 0001–0019 already applied, and migration
 **Remaining acceptance checks:** physical-device clean install and upgrade, voice note/call regression, viewer gestures and timing, community-post sticker picker, movable/resizable status sticker overlays, and original custom transparent sticker artwork. Keep Phase 7 blocked until Phase 6 is tested and these gaps are addressed.
 
 
-## Phase 0.7.2 — offline, AI business, camera export and AC Radio (in progress)
+## Phase 0.7.2 — offline, AI business, camera export and AbaGram Music (in progress)
 
 ### Implemented in source and exposed in the app
-- Login polish and Discover entry points for AC Radio, AI Business Helper and AI Camera V2. Existing branding, black header and theme behavior are retained.
+- Login polish and Discover entry points for AbaGram Music, AI Business Helper and AI Camera V2. Existing branding, black header and theme behavior are retained.
 - Per-user cache helpers for profile, preferences, chats, communities, businesses and conversation messages. Text sends use stable client IDs and a unique database index for duplicate-safe retry.
 - Voice notes and Status text/photo/video/voice are persisted to a local media queue when offline and retried on reconnection. Status drafts are cached locally.
 - AI Business Helper has a server-side Supabase Edge Function and editable business fields for name, area, WhatsApp, category, description, services, prices, hours, tags and Status caption. Publish uses the existing business-listing RPC and then writes the extra fields under owner RLS. Missing key/offline/provider failure saves a manual draft; no unsupported facts or prices are invented.
 - AI Camera V2 supports local Clean AI, Golden and Kasi Pop preview overlays, intensity, before/after, export to Photos and typed poster title/date/place. Business Pro background removal is explicitly Coming soon.
-- AC Radio artist upload supports MP3 and cover selection, artist/song details, permission checkbox, 15 MB upload limit, SHA-256 duplicate hash and pending moderation. Listener playback is restricted to approved songs.
+- AbaGram Music artist upload supports MP3 and cover selection, artist/song details, permission checkbox, 15 MB upload limit, SHA-256 duplicate hash and pending moderation. Listener playback is restricted to approved songs.
 - Radio admin UI calls a server-side allowlisted moderation function to list pending songs/reports and approve/reject/remove songs or ban an artist. No client-side service-role access.
 
 ### Supabase migration and deployment
@@ -399,7 +399,7 @@ The connected database has migrations 0001–0019 already applied, and migration
 ### Remaining release limitations
 - Business listing photos cannot yet be queued offline; create a manual draft and upload the photo after reconnecting.
 - MP3 ID3 metadata extraction and acoustic fingerprint matching are not implemented. Hash duplicate detection and manual review are active.
-- AC Radio ad insertion/boost activation and payment are not implemented; no real payments.
+- AbaGram Music ad insertion/boost activation and payment are not implemented; no real payments.
 - No airplane-mode kill/reopen or physical-device test has been run. Validate migration, function secrets and admin allowlist in the user's Supabase project before testing server-dependent flows.
 - APK must pass the final GitHub Actions run and be verified as an uploaded artifact before release is called testable.
 
@@ -428,3 +428,16 @@ The connected database has migrations 0001–0019 already applied, and migration
 - Keep all app-side changes on `abagram-upgrade-review` until founder review. Do not merge or publish this branch before approval.
 - Release checks: login, upload song, upload mix, admin approval/rejection, stream song/mix, like, playlist, Library, and regression checks for chats, communities, Discover and five-tab navigation.
 - Music schema migrations 0023, 0027 and 0028 are already applied in the connected Supabase project. Further schema adjustments must be reviewed before applying to production.
+
+
+## AbaGram identity and Music/DJ Mixes review (0.7.4)
+
+- Visible product branding is AbaGram. Preserve the existing Android application ID `com.africanconnect.app`, Expo slug and deep-link scheme so this remains an update to the existing app.
+- Use the founder-supplied dark and light AbaGram logo files unchanged for branding, login, splash, app icon and favicon.
+- Extend the existing ACRadio component; do not replace the app or remove social features.
+- Retain artist song uploads, pending approval, stream-only playback, DJ profiles, DJ mix uploads up to two hours/50 MB, DJ mix pending approval, likes, follows, reports, playlists and admin moderation.
+- Add admin-only signed URL previews for pending songs and mixes; separate DJ warning from DJ ban actions.
+- Add recently played DJ mixes and playlist item contents to Library; add direct seek/previous track controls to the mini-player.
+- Further schema migration `0029_abagram_music_genre_coverage.sql` extends the allowed genres; it is staged for review and has not been applied to production.
+- Keep all app changes on `abagram-upgrade-review`; no merge or publish before founder review.
+- Release checks: login, upload song, upload mix, admin approval/rejection, stream song/mix, like, playlist, Library, and regression checks for chats, communities, Discover and five-tab navigation.

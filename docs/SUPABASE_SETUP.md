@@ -1,4 +1,4 @@
-# Supabase setup — African Connect
+# Supabase setup — AbaGram
 
 This repository is being prepared for a Supabase-backed messaging foundation. The app is **not connected to a live Supabase project yet**.
 

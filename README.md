@@ -1,6 +1,6 @@
-# African Connect
+# AbaGram
 
-**Africa-first communication, community and business platform.** Messaging is at the centre. African Connect is not a Facebook feed or a basic WhatsApp copy.
+**Africa-first communication, community and business platform.** Messaging is at the centre. AbaGram is not a Facebook feed or a basic WhatsApp copy.
 
 ## Official brand
 

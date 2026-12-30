@@ -393,7 +393,7 @@ The connected database has migrations 0001–0019 already applied, and migration
 - Apply `supabase/migrations/0023_phase_072_offline_radio_ai.sql` after 0022.
 - Deploy `ai-business-helper` and `music-moderation`.
 - Optional AI env vars: `OPENAI_API_KEY`, `OPENAI_MODEL`.
-- Required radio admin allowlist: `ABAGRAM_MUSIC_ADMIN_USER_IDS` (comma-separated Supabase Auth UUIDs). Edge Function service-role key must be set server-side only.
+- Required Music admin allowlist: `ABAGRAM_MUSIC_ADMIN_USER_IDS` (comma-separated Supabase Auth UUIDs). Edge Function service-role key must be set server-side only.
 - No fingerprint adapter is active. Keep manual review; do not claim ACRCloud checks. See `docs/PHASE_072_SETUP.md`.
 
 ### Remaining release limitations
@@ -427,17 +427,20 @@ The connected database has migrations 0001–0019 already applied, and migration
 - Add DJ profile and mix submission, rights acknowledgements, pending moderation, DJ follows, listener likes, playlists, mix reporting and admin review.
 - Keep all app-side changes on `abagram-upgrade-review` until founder review. Do not merge or publish this branch before approval.
 - Release checks: login, upload song, upload mix, admin approval/rejection, stream song/mix, like, playlist, Library, and regression checks for chats, communities, Discover and five-tab navigation.
-- Music schema migrations 0023, 0027 and 0028 are already applied in the connected Supabase project. Further schema adjustments must be reviewed before applying to production.
+- Music schema migrations 0023, 0027, 0028, 0029 and 0030 are applied in the connected Supabase project. The `music-moderation` Edge Function is deployed and requires a valid JWT.
 
 
 ## AbaGram identity and Music/DJ Mixes review (0.7.4)
 
 - Visible product branding is AbaGram. Preserve the existing Android application ID `com.africanconnect.app`, Expo slug and deep-link scheme so this remains an update to the existing app.
 - Use the founder-supplied dark and light AbaGram logo files unchanged for branding, login, splash, app icon and favicon.
-- Extend the existing AbaGram Music component; do not replace the app or remove social features.
+- Extend the existing Music feature inside the existing AbaGram app; do not replace the app or remove social features.
+- User-facing labels, including the Discover entry point, Music screens, moderation interface and incoming-call push notification, use AbaGram branding. No live radio station or Radio tab is included.
 - Retain artist song uploads, pending approval, stream-only playback, DJ profiles, DJ mix uploads up to two hours/50 MB, DJ mix pending approval, likes, follows, reports, playlists and admin moderation.
 - Add admin-only signed URL previews for pending songs and mixes; separate DJ warning from DJ ban actions.
 - Add recently played DJ mixes and playlist item contents to Library; add direct seek/previous track controls to the mini-player.
-- Further schema migration `0029_abagram_music_genre_coverage.sql` extends the allowed genres; it is staged for review and has not been applied to production.
+- Migration `0029_abagram_music_genre_coverage.sql` extends the allowed genres and is applied.
+- Migration `0030_dj_owner_dashboard_stats.sql` adds per-DJ dashboard totals with execution restricted to authenticated users; it is applied.
+- The existing moderation implementation is deployed under the new `music-moderation` function name. Legacy database table and Storage bucket names remain internal to preserve existing data.
 - Keep all app changes on `abagram-upgrade-review`; no merge or publish before founder review.
 - Release checks: login, upload song, upload mix, admin approval/rejection, stream song/mix, like, playlist, Library, and regression checks for chats, communities, Discover and five-tab navigation.
